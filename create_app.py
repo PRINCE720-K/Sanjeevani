@@ -19,7 +19,7 @@ with app.app_context():
             "uid": user.uid,
             "full_name": "System Admin",
             "email": "admin@lifelink.com",
-            "phone": "9898192559",
+            "phone": "00000000009",
             "role": "admin",
             "status": "active",
             "is_verified": True
