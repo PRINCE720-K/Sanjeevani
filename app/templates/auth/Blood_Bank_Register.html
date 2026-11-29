@@ -1,0 +1,1041 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>संजीवनी | Blood Bank Registration</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+
+<style>
+body {
+    background: #f5f6fa;
+    font-family: Arial, sans-serif;
+}
+.registration-card {
+    max-width: 850px;
+    margin: 40px auto;
+    background: white;
+    padding: 30px;
+    border-radius: 15px;
+    box-shadow: 0 5px 25px rgba(0,0,0,.08);
+}
+.heading, .section-heading {
+    color: #c62828;
+    font-weight: 700;
+}
+.form-label { font-weight: 600; }
+.form-control { padding: 11px; }
+#locationMap {
+    height: 350px;
+    width: 100%;
+    border-radius: 10px;
+    margin-top: 15px;
+    border: 1px solid #ddd;
+    z-index: 1;
+}
+.suggestions {
+    position: relative;
+    z-index: 1000;
+}
+.suggestion-item {
+    padding: 10px;
+    cursor: pointer;
+    background: white;
+    border: 1px solid #eee;
+}
+.suggestion-item:hover { background: #f1f1f1; }
+.location-info {
+    background: #fff5f5;
+    padding: 15px;
+    border-radius: 8px;
+    margin-top: 15px;
+    overflow-wrap: anywhere;
+}
+.otp-status {
+    font-size: 13px;
+    margin-top: 5px;
+}
+.btn-danger {
+    background: #c62828;
+    border-color: #c62828;
+}
+.btn-danger:hover {
+    background: #a91f1f;
+    border-color: #a91f1f;
+}
+#message { overflow-wrap: anywhere; }
+@media(max-width: 576px) {
+    .registration-card {
+        margin: 15px auto;
+        padding: 20px;
+    }
+    #locationMap { height: 280px; }
+}
+</style>
+</head>
+
+<body>
+<div class="container">
+<div class="registration-card">
+
+<h2 class="text-center heading">संजीवनी</h2>
+<h4 class="text-center mb-4">Blood Bank Registration</h4>
+
+<form id="registrationForm">
+
+<div class="mb-3">
+    <label class="form-label">Blood Bank Name *</label>
+    <input type="text" class="form-control"
+           id="blood_bank_name" maxlength="150" required>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">
+        Registration / License Number *
+    </label>
+    <input type="text" class="form-control"
+           id="registration_number" maxlength="100" required>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Pincode *</label>
+    <input type="text" class="form-control"
+           id="pincode" maxlength="6"
+           pattern="[0-9]{6}" inputmode="numeric" required>
+</div>
+
+<div class="row">
+    <div class="col-md-6 mb-3">
+        <label class="form-label">City *</label>
+        <input type="text" class="form-control"
+               id="city" required>
+    </div>
+    <div class="col-md-6 mb-3">
+        <label class="form-label">State *</label>
+        <input type="text" class="form-control"
+               id="state" required>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Full Address *</label>
+    <textarea class="form-control"
+              id="address" rows="3" required></textarea>
+</div>
+
+<hr>
+
+<h5 class="section-heading mb-3">Blood Bank Location</h5>
+
+<div class="mb-3">
+    <label class="form-label">Google Maps URL</label>
+    <div class="input-group">
+        <input type="url" class="form-control"
+               id="map_url"
+               placeholder="Paste Google Maps URL here">
+        <button type="button" class="btn btn-danger"
+                id="resolveMapUrl">
+            Find Location
+        </button>
+    </div>
+    <small class="text-muted">
+        Paste a Google Maps location or sharing link.
+    </small>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Search Location</label>
+    <input type="text" class="form-control"
+           id="locationSearch"
+           placeholder="Search blood bank location...">
+    <div id="suggestions" class="suggestions"></div>
+</div>
+
+<button type="button"
+        class="btn btn-outline-danger mb-2"
+        id="useMyLocation">
+    📍 Use My Location
+</button>
+
+<div id="locationMap"></div>
+
+<!-- Coordinates intentionally hidden from the interface -->
+<div class="location-info">
+    <strong>Selected Location:</strong>
+    <span id="locationName">Not selected</span>
+
+    <div class="mt-2">
+        <a href="#" id="googleMapsLink"
+           target="_blank"
+           rel="noopener noreferrer"
+           style="display:none">
+            Open selected location in Google Maps
+        </a>
+    </div>
+</div>
+
+<hr>
+
+<div class="mb-3">
+    <label class="form-label">Email Address *</label>
+    <div class="input-group">
+        <input type="email" class="form-control"
+               id="email" required>
+        <button type="button" class="btn btn-danger"
+                id="sendEmailOtp">
+            Send OTP
+        </button>
+    </div>
+    <div class="otp-status" id="emailStatus"></div>
+</div>
+
+<div class="mb-3" id="emailOtpSection" style="display:none">
+    <label class="form-label">Email OTP *</label>
+    <div class="input-group">
+        <input type="text" class="form-control"
+               id="emailOtp" maxlength="6"
+               inputmode="numeric"
+               placeholder="Enter email OTP">
+        <button type="button" class="btn btn-success"
+                id="verifyEmailOtp">
+            Verify OTP
+        </button>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Phone Number *</label>
+    <div class="input-group">
+        <span class="input-group-text">+91</span>
+        <input type="tel" class="form-control"
+               id="phone" maxlength="10"
+               pattern="[6-9][0-9]{9}"
+               inputmode="numeric" required>
+        <button type="button" class="btn btn-danger"
+                id="sendPhoneOtp">
+            Send OTP
+        </button>
+    </div>
+    <div class="otp-status" id="phoneStatus"></div>
+</div>
+
+<div class="mb-3" id="phoneOtpSection" style="display:none">
+    <label class="form-label">Phone OTP *</label>
+    <div class="input-group">
+        <input type="text" class="form-control"
+               id="phoneOtp" maxlength="6"
+               inputmode="numeric"
+               placeholder="Enter phone OTP">
+        <button type="button" class="btn btn-success"
+                id="verifyPhoneOtp">
+            Verify OTP
+        </button>
+    </div>
+</div>
+
+<div class="mb-3">
+    <label class="form-label">Password *</label>
+    <input type="password" class="form-control"
+           id="password" minlength="6"
+           autocomplete="new-password" required>
+</div>
+
+<div class="mb-4">
+    <label class="form-label">Confirm Password *</label>
+    <input type="password" class="form-control"
+           id="confirm_password" minlength="6"
+           autocomplete="new-password" required>
+</div>
+
+<button type="submit" class="btn btn-danger w-100"
+        id="registerBtn">
+    Register Blood Bank
+</button>
+
+<div id="message" class="mt-3 text-center"
+     role="status" aria-live="polite"></div>
+
+</form>
+</div>
+</div>
+
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script type="module">
+import { initializeApp } from
+"https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+
+import {
+    getAuth,
+    createUserWithEmailAndPassword,
+    signInWithEmailAndPassword,
+    signOut,
+    onAuthStateChanged
+} from
+"https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCHf5Dc88eSEGsO3BPJ4ite3fOZAgpY_CE",
+    authDomain: "lifelink-bc2c6.firebaseapp.com",
+    projectId: "lifelink-bc2c6",
+    storageBucket: "lifelink-bc2c6.firebasestorage.app",
+    messagingSenderId: "569298582260",
+    appId: "1:569298582260:web:9de83d8068b3d08334fca1"
+};
+
+const app = initializeApp(firebaseConfig);
+const auth = getAuth(app);
+
+const $ = id => document.getElementById(id);
+
+let emailVerified = false;
+let phoneVerified = false;
+let verifiedEmail = "";
+let verifiedPhone = "";
+let selectedLocation = null;
+let marker = null;
+let searchTimeout = null;
+let searchController = null;
+let submitting = false;
+
+function showMessage(text, color = "red") {
+    $("message").textContent = text;
+    $("message").style.color = color;
+}
+
+function setStatus(id, text, color = "green") {
+    $(id).textContent = text;
+    $(id).style.color = color;
+}
+
+async function readJsonResponse(response) {
+    const contentType =
+        response.headers.get("content-type") || "";
+
+    if (!contentType.includes("application/json")) {
+        throw new Error(
+            `Server returned HTTP ${response.status} instead of JSON. ` +
+            "Check the Flask route."
+        );
+    }
+
+    const result = await response.json();
+
+    if (!response.ok || result.success === false) {
+        throw new Error(
+            result.message ||
+            `Request failed (HTTP ${response.status}).`
+        );
+    }
+
+    return result;
+}
+
+async function postJSON(url, data, token = null) {
+    const headers = {
+        "Content-Type": "application/json"
+    };
+
+    if (token) {
+        headers.Authorization = `Bearer ${token}`;
+    }
+
+    const response = await fetch(url, {
+        method: "POST",
+        headers,
+        credentials: "same-origin",
+        body: JSON.stringify(data)
+    });
+
+    return readJsonResponse(response);
+}
+
+function resetEmailVerification() {
+    emailVerified = false;
+    verifiedEmail = "";
+
+    $("emailOtp").value = "";
+    $("emailOtp").disabled = false;
+    $("emailOtpSection").style.display = "none";
+
+    $("verifyEmailOtp").disabled = false;
+    $("verifyEmailOtp").textContent = "Verify OTP";
+    $("verifyEmailOtp").className = "btn btn-success";
+
+    $("sendEmailOtp").disabled = false;
+}
+
+function resetPhoneVerification() {
+    phoneVerified = false;
+    verifiedPhone = "";
+
+    $("phoneOtp").value = "";
+    $("phoneOtp").disabled = false;
+    $("phoneOtpSection").style.display = "none";
+
+    $("verifyPhoneOtp").disabled = false;
+    $("verifyPhoneOtp").textContent = "Verify OTP";
+    $("verifyPhoneOtp").className = "btn btn-success";
+
+    $("sendPhoneOtp").disabled = false;
+}
+
+// ============================================
+// LEAFLET MAP
+// ============================================
+
+const map = L.map("locationMap").setView(
+    [20.5937, 78.9629], 5
+);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+function validCoordinates(lat, lng) {
+    return Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= -90 && lat <= 90 &&
+        lng >= -180 && lng <= 180;
+}
+
+function setLocation(lat, lng, name = "Selected map location") {
+    lat = Number(lat);
+    lng = Number(lng);
+
+    if (!validCoordinates(lat, lng)) {
+        showMessage("Invalid map location.");
+        return false;
+    }
+
+    selectedLocation = {
+        latitude: lat,
+        longitude: lng,
+        location_name: name || "Selected map location"
+    };
+
+    if (marker) {
+        marker.setLatLng([lat, lng]);
+    } else {
+        marker = L.marker([lat, lng]).addTo(map);
+    }
+
+    marker.bindPopup(selectedLocation.location_name);
+    map.setView([lat, lng], 16);
+
+    // Only location name is displayed.
+    $("locationName").textContent =
+        selectedLocation.location_name;
+
+    const link = $("googleMapsLink");
+    link.href = `https://www.google.com/maps?q=${lat},${lng}`;
+    link.style.display = "inline";
+
+    return true;
+}
+
+async function reverseGeocode(lat, lng) {
+    try {
+        const url =
+            `https://photon.komoot.io/reverse?lat=${lat}&lon=${lng}`;
+
+        const response = await fetch(url);
+
+        if (!response.ok) {
+            throw new Error("Reverse geocoding unavailable.");
+        }
+
+        const data = await response.json();
+        const p = data.features?.[0]?.properties || {};
+
+        const name = [
+            p.name, p.street, p.city, p.state
+        ].filter(Boolean).join(", ");
+
+        setLocation(lat, lng, name || "Selected map location");
+
+    } catch (error) {
+        console.warn(error);
+        setLocation(lat, lng);
+    }
+}
+
+map.on("click", async event => {
+    await reverseGeocode(
+        event.latlng.lat,
+        event.latlng.lng
+    );
+});
+
+// ============================================
+// LOCATION SEARCH
+// ============================================
+
+$("locationSearch").addEventListener("input", event => {
+    clearTimeout(searchTimeout);
+
+    if (searchController) {
+        searchController.abort();
+    }
+
+    const query = event.target.value.trim();
+    const suggestions = $("suggestions");
+    suggestions.replaceChildren();
+
+    if (query.length < 3) return;
+
+    searchTimeout = setTimeout(async () => {
+        searchController = new AbortController();
+
+        try {
+            const url =
+                "https://photon.komoot.io/api/?q=" +
+                encodeURIComponent(query) + "&limit=5";
+
+            const response = await fetch(url, {
+                signal: searchController.signal
+            });
+
+            if (!response.ok) {
+                throw new Error("Location search failed.");
+            }
+
+            const data = await response.json();
+            suggestions.replaceChildren();
+
+            for (const feature of data.features || []) {
+                const p = feature.properties || {};
+                const coords = feature.geometry?.coordinates;
+
+                if (!coords || coords.length < 2) continue;
+
+                const [lng, lat] = coords;
+
+                if (!validCoordinates(Number(lat), Number(lng))) {
+                    continue;
+                }
+
+                const name = [
+                    p.name, p.street, p.city, p.state
+                ].filter(Boolean).join(", ");
+
+                const item = document.createElement("div");
+                item.className = "suggestion-item";
+                item.textContent = name || "Unknown location";
+
+                item.addEventListener("click", () => {
+                    setLocation(lat, lng, name);
+                    $("locationSearch").value = name;
+                    suggestions.replaceChildren();
+                });
+
+                suggestions.appendChild(item);
+            }
+
+            if (!suggestions.children.length) {
+                suggestions.textContent = "No locations found.";
+            }
+
+        } catch (error) {
+            if (error.name === "AbortError") return;
+            suggestions.textContent = "Unable to search location.";
+        }
+    }, 600);
+});
+
+// ============================================
+// USE MY LOCATION
+// ============================================
+
+$("useMyLocation").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        showMessage("Geolocation is not supported.");
+        return;
+    }
+
+    const button = $("useMyLocation");
+    button.disabled = true;
+    button.textContent = "Getting location...";
+
+    navigator.geolocation.getCurrentPosition(
+        async position => {
+            try {
+                await reverseGeocode(
+                    position.coords.latitude,
+                    position.coords.longitude
+                );
+            } finally {
+                button.disabled = false;
+                button.textContent = "📍 Use My Location";
+            }
+        },
+        error => {
+            showMessage("Unable to get location: " + error.message);
+            button.disabled = false;
+            button.textContent = "📍 Use My Location";
+        },
+        {
+            enableHighAccuracy: true,
+            maximumAge: 0,
+            timeout: 15000
+        }
+    );
+});
+
+// ============================================
+// GOOGLE MAPS URL
+// ============================================
+
+function isAllowedGoogleMapsUrl(value) {
+    try {
+        const parsed = new URL(value);
+
+        return (
+            parsed.protocol === "https:" &&
+            [
+                "google.com",
+                "www.google.com",
+                "maps.google.com",
+                "google.co.in",
+                "www.google.co.in",
+                "maps.app.goo.gl",
+                "goo.gl"
+            ].includes(parsed.hostname.toLowerCase())
+        );
+    } catch {
+        return false;
+    }
+}
+
+function extractCoordinates(url) {
+    try {
+        const decoded = decodeURIComponent(url);
+
+        let match = decoded.match(
+            /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/
+        );
+
+        if (!match) {
+            match = decoded.match(
+                /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/
+            );
+        }
+
+        if (!match) {
+            const parsed = new URL(url);
+            const query =
+                parsed.searchParams.get("q") ||
+                parsed.searchParams.get("query") ||
+                parsed.searchParams.get("ll") ||
+                parsed.searchParams.get("center");
+
+            if (query) {
+                match = query.match(
+                    /(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/
+                );
+            }
+        }
+
+        if (!match) return null;
+
+        const lat = Number(match[1]);
+        const lng = Number(match[2]);
+
+        return validCoordinates(lat, lng)
+            ? { lat, lng }
+            : null;
+
+    } catch {
+        return null;
+    }
+}
+
+$("resolveMapUrl").addEventListener("click", async () => {
+    const url = $("map_url").value.trim();
+    const button = $("resolveMapUrl");
+
+    if (!isAllowedGoogleMapsUrl(url)) {
+        showMessage("Enter a valid Google Maps HTTPS URL.");
+        return;
+    }
+
+    button.disabled = true;
+    button.textContent = "Finding...";
+
+    try {
+        let coords = extractCoordinates(url);
+
+        if (!coords) {
+            const result = await postJSON(
+                "/blood-bank/resolve-map-link",
+                { map_url: url }
+            );
+
+            coords = {
+                lat: Number(result.latitude),
+                lng: Number(result.longitude)
+            };
+        }
+
+        if (!validCoordinates(coords.lat, coords.lng)) {
+            throw new Error("Invalid map coordinates.");
+        }
+
+        await reverseGeocode(coords.lat, coords.lng);
+        showMessage("Location selected successfully.", "green");
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        button.disabled = false;
+        button.textContent = "Find Location";
+    }
+});
+
+// ============================================
+// EMAIL OTP
+// ============================================
+
+$("sendEmailOtp").addEventListener("click", async () => {
+    const email = $("email").value.trim().toLowerCase();
+
+    if (!$("email").checkValidity() || !email) {
+        showMessage("Enter a valid email address.");
+        return;
+    }
+
+    const button = $("sendEmailOtp");
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const result = await postJSON(
+            "/blood-bank/send-email-otp",
+            { email }
+        );
+
+        $("emailOtpSection").style.display = "block";
+
+        setStatus(
+            "emailStatus",
+            result.message || "Email OTP sent.",
+            "green"
+        );
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        if (!emailVerified) button.disabled = false;
+        button.textContent = "Send OTP";
+    }
+});
+
+$("verifyEmailOtp").addEventListener("click", async () => {
+    const email = $("email").value.trim().toLowerCase();
+    const otp = $("emailOtp").value.trim();
+
+    if (!/^\d{6}$/.test(otp)) {
+        showMessage("Enter a valid 6-digit email OTP.");
+        return;
+    }
+
+    const button = $("verifyEmailOtp");
+    button.disabled = true;
+    button.textContent = "Verifying...";
+
+    try {
+        await postJSON(
+            "/blood-bank/verify-email-otp",
+            { email, otp }
+        );
+
+        emailVerified = true;
+        verifiedEmail = email;
+
+        $("email").readOnly = true;
+        $("emailOtp").disabled = true;
+        $("sendEmailOtp").disabled = true;
+        button.textContent = "Verified ✓";
+        button.className = "btn btn-secondary";
+
+        setStatus(
+            "emailStatus",
+            "✓ Email verified successfully.",
+            "green"
+        );
+
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Verify OTP";
+        showMessage(error.message);
+    }
+});
+
+// ============================================
+// PHONE OTP
+// ============================================
+
+$("sendPhoneOtp").addEventListener("click", async () => {
+    const phone = $("phone").value.trim();
+
+    if (!/^[6-9]\d{9}$/.test(phone)) {
+        showMessage("Enter a valid 10-digit phone number.");
+        return;
+    }
+
+    const button = $("sendPhoneOtp");
+    button.disabled = true;
+    button.textContent = "Sending...";
+
+    try {
+        const result = await postJSON(
+            "/blood-bank/send-phone-otp",
+            { phone }
+        );
+
+        $("phoneOtpSection").style.display = "block";
+
+        setStatus(
+            "phoneStatus",
+            result.message || "Phone OTP sent.",
+            "green"
+        );
+
+    } catch (error) {
+        showMessage(error.message);
+    } finally {
+        if (!phoneVerified) button.disabled = false;
+        button.textContent = "Send OTP";
+    }
+});
+
+$("verifyPhoneOtp").addEventListener("click", async () => {
+    const phone = $("phone").value.trim();
+    const otp = $("phoneOtp").value.trim();
+
+    if (!/^\d{6}$/.test(otp)) {
+        showMessage("Enter a valid 6-digit phone OTP.");
+        return;
+    }
+
+    const button = $("verifyPhoneOtp");
+    button.disabled = true;
+    button.textContent = "Verifying...";
+
+    try {
+        await postJSON(
+            "/blood-bank/verify-phone-otp",
+            { phone, otp }
+        );
+
+        phoneVerified = true;
+        verifiedPhone = phone;
+
+        $("phone").readOnly = true;
+        $("phoneOtp").disabled = true;
+        $("sendPhoneOtp").disabled = true;
+        button.textContent = "Verified ✓";
+        button.className = "btn btn-secondary";
+
+        setStatus(
+            "phoneStatus",
+            "✓ Phone verified successfully.",
+            "green"
+        );
+
+    } catch (error) {
+        button.disabled = false;
+        button.textContent = "Verify OTP";
+        showMessage(error.message);
+    }
+});
+
+$("email").addEventListener("input", () => {
+    if ($("email").value.trim().toLowerCase() !== verifiedEmail) {
+        resetEmailVerification();
+        setStatus(
+            "emailStatus",
+            "Email changed. Please verify again.",
+            "red"
+        );
+    }
+});
+
+$("phone").addEventListener("input", () => {
+    if ($("phone").value.trim() !== verifiedPhone) {
+        resetPhoneVerification();
+        setStatus(
+            "phoneStatus",
+            "Phone changed. Please verify again.",
+            "red"
+        );
+    }
+});
+
+// ============================================
+// PROFILE DATA
+// ============================================
+
+function getRegistrationData() {
+    return {
+        blood_bank_name: $("blood_bank_name").value.trim(),
+        registration_number: $("registration_number").value.trim(),
+        pincode: $("pincode").value.trim(),
+        city: $("city").value.trim(),
+        state: $("state").value.trim(),
+        address: $("address").value.trim(),
+        email: $("email").value.trim().toLowerCase(),
+        phone: $("phone").value.trim(),
+        blood_bank_location: selectedLocation
+    };
+}
+
+// ============================================
+// FIREBASE AUTH ACCOUNT
+// ============================================
+
+async function getFirebaseUser(email, password) {
+    if (auth.currentUser) {
+        if (
+            auth.currentUser.email?.toLowerCase() === email
+        ) {
+            // Reauthenticate using the supplied password
+            // when the user is already signed in, so the
+            // account is not silently reused.
+            const result = await signInWithEmailAndPassword(
+                auth, email, password
+            );
+            return result.user;
+        }
+
+        await signOut(auth);
+    }
+
+    try {
+        const result = await createUserWithEmailAndPassword(
+            auth, email, password
+        );
+        return result.user;
+
+    } catch (error) {
+        if (error.code !== "auth/email-already-in-use") {
+            throw error;
+        }
+
+        // Supports retry if Firebase account was created
+        // but the Firestore draft failed to save.
+        const result = await signInWithEmailAndPassword(
+            auth, email, password
+        );
+        return result.user;
+    }
+}
+
+// ============================================
+// SAVE FIRESTORE DRAFT
+// ============================================
+
+$("registrationForm").addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (submitting) return;
+
+    const form = $("registrationForm");
+    const button = $("registerBtn");
+
+    const email = $("email").value.trim().toLowerCase();
+    const phone = $("phone").value.trim();
+    const password = $("password").value;
+    const confirmPassword = $("confirm_password").value;
+
+    if (!form.checkValidity()) {
+        form.reportValidity();
+        return;
+    }
+
+    if (!emailVerified || verifiedEmail !== email) {
+        showMessage("Please verify email first.");
+        return;
+    }
+
+    if (!phoneVerified || verifiedPhone !== phone) {
+        showMessage("Please verify phone first.");
+        return;
+    }
+
+    if (!selectedLocation) {
+        showMessage("Please select Blood Bank location.");
+        return;
+    }
+
+    if (password !== confirmPassword) {
+        showMessage("Passwords do not match.");
+        return;
+    }
+
+    if (password.length < 6) {
+        showMessage("Password must be at least 6 characters.");
+        return;
+    }
+
+    submitting = true;
+    button.disabled = true;
+    button.textContent = "Saving Draft...";
+
+    try {
+        showMessage("Creating or signing into account...", "blue");
+
+        const user = await getFirebaseUser(email, password);
+        const idToken = await user.getIdToken(true);
+
+        const profile = getRegistrationData();
+
+        const result = await postJSON(
+            "/blood-bank/registration-draft",
+            profile,
+            idToken
+        );
+
+        showMessage(
+            "Registration draft saved. Opening review...",
+            "green"
+        );
+
+        window.location.assign(
+            result.review_url || "/blood-bank/review"
+        );
+
+    } catch (error) {
+        console.error("Blood Bank registration:", error);
+
+        let errorMessage =
+            error.message || "Unable to save registration.";
+
+        if (error.code === "auth/invalid-credential") {
+            errorMessage =
+                "This email already has an account. " +
+                "Enter its correct password.";
+        } else if (error.code === "auth/weak-password") {
+            errorMessage = "Password is too weak.";
+        }
+
+        showMessage(errorMessage);
+
+    } finally {
+        submitting = false;
+        button.disabled = false;
+        button.textContent = "Register Blood Bank";
+    }
+});
+
+setTimeout(() => map.invalidateSize(), 300);
+</script>
+</body>
+</html>

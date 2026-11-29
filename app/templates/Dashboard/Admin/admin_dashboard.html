@@ -1,0 +1,862 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | Admin Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #6f42c1;
+            --background: #f4f6fb;
+            --text: #252a38;
+            --muted: #7c8495;
+            --border: #e8eaf1;
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background: #6f42c1;
+            color: white;
+            position: fixed;
+            width: 240px;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 5px;
+        }
+
+        .sidebar a:hover {
+            background: white;
+            color: #6f42c1;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+        }
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: "Segoe UI", Arial, sans-serif;
+        }
+
+
+        .page-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 16px;
+            flex-wrap: wrap;
+            margin-bottom: 28px;
+        }
+
+        .page-title {
+            font-size: 27px;
+            font-weight: 750;
+            margin-bottom: 6px;
+        }
+
+        .page-subtitle {
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .dashboard-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            box-shadow: 0 4px 18px rgba(24, 34, 64, .04);
+            height: 100%;
+        }
+
+        .stat-card {
+            padding: 23px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 10px;
+        }
+
+        .stat-value {
+            font-size: 30px;
+            font-weight: 750;
+            line-height: 1.2;
+            margin: 0;
+        }
+
+        .stat-icon {
+            width: 54px;
+            height: 54px;
+            border-radius: 15px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+            flex-shrink: 0;
+        }
+
+        .icon-purple {
+            background: #efe7ff;
+            color: #6f42c1;
+        }
+
+        .icon-green {
+            background: #e3f7ed;
+            color: #198754;
+        }
+
+        .icon-red {
+            background: #fde9ed;
+            color: #dc3545;
+        }
+
+        .icon-orange {
+            background: #fff1dc;
+            color: #e29a13;
+        }
+
+        .section-card {
+            padding: 22px;
+        }
+
+        .section-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-bottom: 18px;
+        }
+
+        .section-title {
+            font-size: 18px;
+            font-weight: 700;
+            margin: 0;
+        }
+
+        .table {
+            margin-bottom: 0;
+            vertical-align: middle;
+        }
+
+        .table thead th {
+            background: #f8f9fc;
+            color: #70798b;
+            font-size: 12px;
+            font-weight: 700;
+            text-transform: uppercase;
+            letter-spacing: .4px;
+            border-bottom: 1px solid var(--border);
+            padding: 14px;
+            white-space: nowrap;
+        }
+
+        .table tbody td {
+            padding: 15px 14px;
+            border-color: #f0f1f5;
+            font-size: 14px;
+        }
+
+        .table tbody tr:last-child td {
+            border-bottom: none;
+        }
+
+        .role-badge,
+        .status-badge {
+            font-size: 12px;
+            font-weight: 600;
+            padding: 7px 10px;
+            border-radius: 8px;
+        }
+
+        .quick-action {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 14px 16px;
+            border: 1px solid var(--border);
+            border-radius: 11px;
+            color: var(--text);
+            text-decoration: none;
+            font-weight: 600;
+            transition: .2s ease;
+        }
+
+        .quick-action:hover {
+            border-color: var(--primary);
+            background: #f8f5ff;
+            color: var(--primary);
+            transform: translateY(-1px);
+        }
+
+        .quick-action i {
+            font-size: 19px;
+            color: var(--primary);
+        }
+
+        .notification-item {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            padding: 13px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .notification-item:last-child {
+            border-bottom: none;
+        }
+
+        .notification-icon {
+            width: 42px;
+            height: 42px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 19px;
+            flex-shrink: 0;
+        }
+
+        .notification-title {
+            font-size: 14px;
+            font-weight: 650;
+            margin-bottom: 2px;
+        }
+
+        .notification-description {
+            font-size: 12px;
+            color: var(--muted);
+            margin: 0;
+        }
+
+        .btn {
+            border-radius: 9px;
+        }
+
+        .btn-primary {
+            background: var(--primary);
+            border-color: var(--primary);
+        }
+
+        .btn-primary:hover {
+            background: #5e35b1;
+            border-color: #5e35b1;
+        }
+
+        .empty-state {
+            padding: 30px;
+            color: var(--muted);
+            text-align: center;
+        }
+
+        @media (max-width: 991px) {
+            .content {
+                margin-left: 0;
+                padding: 20px;
+            }
+
+            .page-title {
+                font-size: 23px;
+            }
+        }
+
+        @media (max-width: 576px) {
+            .content {
+                padding: 14px;
+            }
+
+            .section-card {
+                padding: 15px;
+            }
+
+            .stat-card {
+                padding: 18px;
+            }
+
+            .stat-value {
+                font-size: 26px;
+            }
+
+            .page-header {
+                align-items: flex-start;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <!-- EXISTING ADMIN SIDEBAR -->
+    {% include "admin_sidebar.html" %}
+
+    <main class="content">
+
+        {% block content %}
+        {% endblock %}
+
+        <!-- PAGE HEADER -->
+        <div class="page-header">
+
+            <div>
+                <h1 class="page-title">
+                    Welcome, {{ name | default("Admin", true) }}
+                </h1>
+
+                <p class="page-subtitle">
+                    Manage and monitor your Sanajivani platform.
+                </p>
+            </div>
+
+            <div class="d-flex gap-2 flex-wrap">
+                <button
+                    type="button"
+                    class="btn btn-outline-secondary"
+                    onclick="window.location.reload()"
+                >
+                    <i class="bi bi-arrow-clockwise me-1"></i>
+                    Refresh
+                </button>
+
+                <button
+                    type="button"
+                    class="btn btn-primary"
+                    onclick="window.print()"
+                >
+                    <i class="bi bi-printer me-1"></i>
+                    Print Dashboard
+                </button>
+            </div>
+
+        </div>
+
+        <!-- STATISTICS -->
+        <div class="row g-4 mb-4">
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card stat-card">
+
+                    <div>
+                        <p class="stat-label">Total Users</p>
+                        <h2 class="stat-value">
+                            {{ total_users | default(0, true) }}
+                        </h2>
+                    </div>
+
+                    <div class="stat-icon icon-purple">
+                        <i class="bi bi-people-fill"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card stat-card">
+
+                    <div>
+                        <p class="stat-label">Total Donors</p>
+                        <h2 class="stat-value">
+                            {{ total_donors | default(0, true) }}
+                        </h2>
+                    </div>
+
+                    <div class="stat-icon icon-green">
+                        <i class="bi bi-person-heart"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card stat-card">
+
+                    <div>
+                        <p class="stat-label">Hospitals</p>
+                        <h2 class="stat-value">
+                            {{ total_hospitals | default(0, true) }}
+                        </h2>
+                    </div>
+
+                    <div class="stat-icon icon-red">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-xl-3 col-md-6">
+                <div class="dashboard-card stat-card">
+
+                    <div>
+                        <p class="stat-label">Blood Banks</p>
+                        <h2 class="stat-value">
+                            {{ total_bloodbanks | default(0, true) }}
+                        </h2>
+                    </div>
+
+                    <div class="stat-icon icon-orange">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- RECENT USERS -->
+        <div class="dashboard-card section-card mb-4">
+
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="bi bi-people me-2 text-primary"></i>
+                    Recent Registered Users
+                </h3>
+
+                <a
+                    href="{{ url_for('admin.manage_users') }}"
+                    class="btn btn-sm btn-outline-primary"
+                >
+                    View All
+                </a>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Name</th>
+                            <th>Email</th>
+                            <th>Role</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for user in recent_users | default([]) %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+
+                                {% if user.role == "hospital" %}
+                                    {{ user.hospital_name or "N/A" }}
+
+                                {% elif user.role == "blood_bank" %}
+                                    {{ user.blood_bank_name or "N/A" }}
+
+                                {% else %}
+                                    {{ user.full_name or user.name or "N/A" }}
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+                                {{ user.email or "N/A" }}
+                            </td>
+
+                            <td>
+
+                                {% if user.role == "donor" %}
+                                    <span class="badge bg-success role-badge">
+                                        <i class="bi bi-person me-1"></i>
+                                        Donor
+                                    </span>
+
+                                {% elif user.role == "hospital" %}
+                                    <span class="badge bg-danger role-badge">
+                                        <i class="bi bi-hospital me-1"></i>
+                                        Hospital
+                                    </span>
+
+                                {% elif user.role == "blood_bank" %}
+                                    <span class="badge bg-warning text-dark role-badge">
+                                        <i class="bi bi-droplet me-1"></i>
+                                        Blood Bank
+                                    </span>
+
+                                {% elif user.role == "admin" %}
+                                    <span class="badge bg-dark role-badge">
+                                        Admin
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary role-badge">
+                                        {{ user.role or "Unknown" }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                {% if user.status == "pending" %}
+                                    <span class="badge bg-warning text-dark status-badge">
+                                        Pending
+                                    </span>
+
+                                {% elif user.status == "active" %}
+                                    <span class="badge bg-success status-badge">
+                                        Verified
+                                    </span>
+
+                                {% elif user.status == "rejected" %}
+                                    <span class="badge bg-danger status-badge">
+                                        Rejected
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary status-badge">
+                                        {{ user.status or "Unknown" }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <td>
+
+                                <div class="d-flex gap-2 flex-wrap">
+
+                                    <a
+                                        href="{{ url_for('admin.view_user', user_id=user.id) }}"
+                                        class="btn btn-primary btn-sm"
+                                    >
+                                        <i class="bi bi-eye"></i>
+                                        View
+                                    </a>
+
+                                    {% if user.status == "pending"
+                                        and user.role in ["hospital", "blood_bank"]
+                                        and user.uid %}
+
+                                        <a
+                                            href="{{ url_for('admin.verify_user', uid=user.uid) }}"
+                                            class="btn btn-outline-success btn-sm"
+                                        >
+                                            <i class="bi bi-shield-check"></i>
+                                            Verify
+                                        </a>
+
+                                    {% elif user.status == "active" %}
+
+                                        <span class="badge bg-success align-self-center">
+                                            <i class="bi bi-check-circle"></i>
+                                            Verified
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="5" class="empty-state">
+                                <i class="bi bi-people fs-3 d-block mb-2"></i>
+                                No registered users found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- RECENT BLOOD REQUESTS -->
+        <div class="dashboard-card section-card mb-4">
+
+            <div class="section-header">
+                <h3 class="section-title">
+                    <i class="bi bi-droplet-fill me-2 text-danger"></i>
+                    Recent Blood Requests
+                </h3>
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover">
+
+                    <thead>
+                        <tr>
+                            <th>Hospital</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                        {% for blood_request in requests | default([]) %}
+
+                        <tr>
+
+                            <td class="fw-semibold">
+    {% if blood_request.get("hospital_name") %}
+        {{ blood_request.get("hospital_name") }}
+    {% elif blood_request.get("hospital") and blood_request.get("hospital").get("hospital_name") %}
+        {{ blood_request.get("hospital").get("hospital_name") }}
+    {% else %}
+        <span class="text-danger">Unknown Hospital</span>
+    {% endif %}
+</td>
+
+                            <td>
+                                <span class="badge bg-danger">
+                                    {{ blood_request.blood_group or "N/A" }}
+                                </span>
+                            </td>
+
+                            <td>
+                                {{ blood_request.units | default(0, true) }}
+                            </td>
+
+                            <td>
+
+                                {% if blood_request.status == "pending" %}
+                                    <span class="badge bg-warning text-dark status-badge">
+                                        Pending
+                                    </span>
+
+                                {% elif blood_request.status == "completed" %}
+                                    <span class="badge bg-success status-badge">
+                                        Completed
+                                    </span>
+
+                                {% elif blood_request.status == "cancelled" %}
+                                    <span class="badge bg-danger status-badge">
+                                        Cancelled
+                                    </span>
+
+                                {% elif blood_request.status == "in_process" %}
+                                    <span class="badge bg-info text-dark status-badge">
+                                        In Process
+                                    </span>
+
+                                {% elif blood_request.status == "accepted" %}
+                                    <span class="badge bg-primary status-badge">
+                                        Accepted
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary status-badge">
+                                        {{ blood_request.status or "Unknown" }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                        {% else %}
+
+                        <tr>
+                            <td colspan="4" class="empty-state">
+                                <i class="bi bi-clipboard2-x fs-3 d-block mb-2"></i>
+                                No blood requests found.
+                            </td>
+                        </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </div>
+
+        <!-- QUICK ACTIONS AND NOTIFICATIONS -->
+        <div class="row g-4">
+
+            <div class="col-lg-6">
+
+                <div class="dashboard-card section-card">
+
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="bi bi-lightning-charge me-2 text-warning"></i>
+                            Quick Actions
+                        </h3>
+                    </div>
+
+                    <div class="d-grid gap-3">
+
+                        <a
+                            href="{{ url_for('admin.manage_users') }}"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-people"></i>
+                            Manage All Users
+                        </a>
+
+                        <a
+                            href="{{ url_for('admin.manage_hospitals') }}"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-hospital"></i>
+                            Manage Hospitals
+                        </a>
+
+                        <a
+                            href="{{ url_for('admin.blood_banks') }}"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-droplet"></i>
+                            Manage Blood Banks
+                        </a>
+
+                        <a
+                            href="{{ url_for('admin.manage_users') }}"
+                            class="quick-action"
+                        >
+                            <i class="bi bi-person-heart"></i>
+                            Manage Donors
+                        </a>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+
+                <div class="dashboard-card section-card">
+
+                    <div class="section-header">
+                        <h3 class="section-title">
+                            <i class="bi bi-bell me-2 text-primary"></i>
+                            Platform Overview
+                        </h3>
+                    </div>
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon icon-green">
+                            <i class="bi bi-person-heart"></i>
+                        </div>
+
+                        <div>
+                            <div class="notification-title">
+                                {{ total_donors | default(0, true) }} Donors Registered
+                            </div>
+
+                            <p class="notification-description">
+                                Total registered blood donors
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon icon-red">
+                            <i class="bi bi-hospital"></i>
+                        </div>
+
+                        <div>
+                            <div class="notification-title">
+                                {{ total_hospitals | default(0, true) }} Hospitals Registered
+                            </div>
+
+                            <p class="notification-description">
+                                Hospitals available on Sanajivani.
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon icon-orange">
+                            <i class="bi bi-droplet-fill"></i>
+                        </div>
+
+                        <div>
+                            <div class="notification-title">
+                                {{ total_bloodbanks | default(0, true) }} Blood Banks Registered
+                            </div>
+
+                            <p class="notification-description">
+                                Blood banks registered on the platform
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="notification-item">
+
+                        <div class="notification-icon icon-purple">
+                            <i class="bi bi-people-fill"></i>
+                        </div>
+
+                        <div>
+                            <div class="notification-title">
+                                {{ total_users | default(0, true) }} Total Users
+                            </div>
+
+                            <p class="notification-description">
+                                Overall registrations
+                            </p>
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    {% block js %}
+    {% endblock %}
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+    <script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+    <script src="{{ url_for('static', filename='js/dashboard-live.js') }}"></script>
+
+</body>
+</html>

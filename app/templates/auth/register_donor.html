@@ -1,0 +1,590 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>संजीवनी | Donor Registration</title>
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<style>
+body{background:#f4f6f9}
+.register-card{max-width:700px;margin:40px auto;border:0;border-radius:15px}
+.verification-status{font-size:14px;margin-top:-5px;margin-bottom:15px}
+.verified{color:green;font-weight:bold}
+.pending{color:#dc3545}
+.section-heading{font-size:17px;font-weight:600;margin:20px 0 12px}
+.gps-box{background:#f8f9fa;border:1px solid #dee2e6;border-radius:10px;padding:16px;margin-bottom:15px}
+.help-text{font-size:13px;color:#6c757d}
+</style>
+</head>
+<body>
+
+<div class="container">
+<div class="card shadow register-card">
+<div class="card-body p-4">
+<h3 class="text-center mb-4">🩸 संजीवनी Donor Registration</h3>
+
+<div id="pageStatus" class="alert alert-info" style="display:none" role="status"></div>
+
+<form id="registerForm">
+
+<h5 class="section-heading">Personal Information</h5>
+
+<label class="form-label" for="name">Full Name *</label>
+<input id="name" class="form-control mb-3" required maxlength="100">
+
+<label class="form-label" for="email">Email *</label>
+<div class="input-group mb-2">
+<input id="email" type="email" class="form-control" required>
+<button type="button" id="emailVerifyBtn" class="btn btn-outline-primary">Send OTP</button>
+</div>
+<div id="emailStatus" class="verification-status pending">Email not verified</div>
+<div id="emailOtpSection" style="display:none">
+<div class="input-group mb-3">
+<input id="emailOtp" class="form-control" maxlength="6" inputmode="numeric" placeholder="6-digit Email OTP" autocomplete="one-time-code">
+<button type="button" id="verifyEmailOtpBtn" class="btn btn-success">Verify OTP</button>
+</div>
+</div>
+
+<label class="form-label" for="phone">Phone Number *</label>
+<div class="input-group mb-2">
+<input id="phone" type="tel" class="form-control" maxlength="10" inputmode="numeric" required placeholder="10-digit Phone Number">
+<button type="button" id="phoneOtpBtn" class="btn btn-outline-primary">Send OTP</button>
+</div>
+<div id="phoneStatus" class="verification-status pending">Phone not verified</div>
+<div id="phoneOtpSection" style="display:none">
+<div class="input-group mb-3">
+<input id="phoneOtp" class="form-control" maxlength="6" inputmode="numeric" placeholder="6-digit Phone OTP" autocomplete="one-time-code">
+<button type="button" id="verifyPhoneBtn" class="btn btn-success">Verify OTP</button>
+</div>
+</div>
+
+<label class="form-label" for="aadhaar">Aadhaar Number *</label>
+<div class="input-group mb-2">
+<input id="aadhaar" type="password" inputmode="numeric" class="form-control" maxlength="12" autocomplete="off" required placeholder="12-digit Aadhaar Number">
+<button type="button" id="aadhaarVerifyBtn" class="btn btn-outline-primary">Check Format</button>
+</div>
+<div id="aadhaarStatus" class="verification-status pending">Aadhaar format not checked</div>
+<p class="help-text">Format check only. This does not verify identity through UIDAI.</p>
+
+<label class="form-label" for="birth_date">Date of Birth *</label>
+<input id="birth_date" type="date" class="form-control mb-2" required>
+
+<label class="form-label" for="age">Age (Automatically Calculated)</label>
+<input id="age" type="number" class="form-control mb-2" readonly required>
+<div id="ageStatus" class="help-text mb-3"></div>
+
+<label class="form-label" for="weight">Weight (kg) *</label>
+<input id="weight" type="number" class="form-control mb-3" min="1" max="500" step="0.1" required>
+
+<label class="form-label" for="gender">Gender *</label>
+<select id="gender" class="form-select mb-3" required>
+<option value="">Select Gender</option>
+<option>Male</option><option>Female</option><option>Other</option>
+</select>
+
+<label class="form-label" for="blood">Blood Group *</label>
+<select id="blood" class="form-select mb-3" required>
+<option value="">Select Blood Group</option>
+<option>A+</option><option>A-</option>
+<option>B+</option><option>B-</option>
+<option>O+</option><option>O-</option>
+<option>AB+</option><option>AB-</option>
+</select>
+
+<hr class="my-4">
+<h5 class="section-heading">Home Address Information</h5>
+
+<label class="form-label" for="state">State *</label>
+<input id="state" class="form-control mb-3" required>
+
+<label class="form-label" for="district">District / City *</label>
+<input id="district" class="form-control mb-3" required>
+
+<label class="form-label" for="area">Area / Locality *</label>
+<input id="area" class="form-control mb-3" required>
+
+<label class="form-label" for="pincode">Pincode *</label>
+<input id="pincode" class="form-control mb-3" maxlength="6" inputmode="numeric" required>
+
+<hr class="my-4">
+<h5 class="section-heading">📍 Home GPS Location</h5>
+
+<div class="gps-box">
+<h6 class="fw-semibold">Save GPS Location as Your Home Location</h6>
+<p class="help-text">Allow location access while you are at home. GPS will be used for nearby emergency matching.</p>
+
+<button type="button" id="getLocationBtn" class="btn btn-primary w-100">
+📍 Detect &amp; Save My Home Location
+</button>
+
+<div id="locationStatus" class="mt-3 help-text">GPS location not detected.</div>
+
+
+<div id="locationDetails" class="mt-3" style="display:none">
+    <span class="badge bg-success">
+        ✓ Home Location Captured
+    </span>
+</div>
+
+
+<p class="help-text mt-3 mb-0">Your GPS coordinates are sensitive information and will be used for emergency matching.</p>
+</div>
+
+<hr class="my-4">
+<label class="form-label" for="password">Password *</label>
+<input id="password" type="password" class="form-control mb-3" minlength="6" autocomplete="new-password" required>
+<p class="help-text">If your Firebase account already exists, enter its current password.</p>
+
+<button id="nextBtn" type="submit" class="btn btn-danger w-100" disabled>
+Complete Verifications &amp; GPS First
+</button>
+
+</form>
+</div>
+</div>
+</div>
+
+<script type="module">
+import {initializeApp,getApps} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+import {
+ getAuth,createUserWithEmailAndPassword,
+ signInWithEmailAndPassword,signOut,
+ onAuthStateChanged
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
+
+const firebaseConfig={
+ apiKey:"AIzaSyCHf5Dc88eSEGsO3BPJ4ite3fOZAgpY_CE",
+ authDomain:"lifelink-bc2c6.firebaseapp.com",
+ projectId:"lifelink-bc2c6",
+ storageBucket:"lifelink-bc2c6.firebasestorage.app",
+ messagingSenderId:"569298582260",
+ appId:"1:569298582260:web:9de83d8068b3d08334fca1"
+};
+
+const app=getApps().length?getApps()[0]:initializeApp(firebaseConfig);
+const auth=getAuth(app);
+const $=id=>document.getElementById(id);
+
+const form=$("registerForm");
+let emailVerified=false;
+let phoneVerified=false;
+let aadhaarChecked=false;
+let verifiedEmail="";
+let verifiedPhone="";
+let homeGPSLocation=null;
+let saving=false;
+
+const FORM_KEY="lifelink_donor_form_safe";
+
+function readSaved(){
+ try{return JSON.parse(sessionStorage.getItem(FORM_KEY)||"{}")}
+ catch{return {}}
+}
+function writeSaved(data){
+ try{sessionStorage.setItem(FORM_KEY,JSON.stringify(data))}
+ catch{/* Browser storage may be blocked. */}
+}
+function clearSaved(){
+ try{sessionStorage.removeItem(FORM_KEY)}catch{}
+}
+
+function status(message,type="danger"){
+ const box=$("pageStatus");
+ box.style.display="block";
+ box.className="alert alert-"+type;
+ box.textContent=message;
+}
+
+async function apiJSON(url,options={}){
+ const response=await fetch(url,{
+  credentials:"same-origin",
+  cache:"no-store",
+  ...options
+ });
+ const raw=await response.text();
+ let result;
+ try{result=JSON.parse(raw)}
+ catch{
+  console.error("Invalid API response",response.status,raw.slice(0,300));
+  throw new Error("Server returned HTML/invalid JSON (HTTP "+response.status+"). Check Flask route.");
+ }
+ if(!response.ok||!result.success){
+  throw new Error(result.message||"Request failed (HTTP "+response.status+").");
+ }
+ return result;
+}
+
+function postJSON(url,data){
+ return apiJSON(url,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  body:JSON.stringify(data)
+ });
+}
+
+function setVerification(kind,verified){
+ const isEmail=kind==="email";
+ const input=$(isEmail?"email":"phone");
+ const statusEl=$(isEmail?"emailStatus":"phoneStatus");
+ const sendBtn=$(isEmail?"emailVerifyBtn":"phoneOtpBtn");
+ const otpSection=$(isEmail?"emailOtpSection":"phoneOtpSection");
+ const verifyBtn=$(isEmail?"verifyEmailOtpBtn":"verifyPhoneBtn");
+
+ if(isEmail){
+  emailVerified=verified;
+  verifiedEmail=verified?input.value.trim().toLowerCase():"";
+ }else{
+  phoneVerified=verified;
+  verifiedPhone=verified?input.value.trim():"";
+ }
+
+ input.readOnly=verified;
+ sendBtn.disabled=verified;
+ statusEl.textContent=verified?"✓ "+(isEmail?"Email":"Phone")+" Verified":
+  (isEmail?"Email":"Phone")+" not verified";
+ statusEl.className="verification-status "+(verified?"verified":"pending");
+ if(verified){
+  otpSection.style.display="none";
+  verifyBtn.disabled=true;
+ }else{
+  verifyBtn.disabled=false;
+  verifyBtn.textContent="Verify OTP";
+ }
+ updateNext();
+}
+
+function calculateAge(value){
+ if(!value)return null;
+ const birth=new Date(value+"T00:00:00");
+ const today=new Date();
+ if(Number.isNaN(birth.getTime())||birth>today)return null;
+ let age=today.getFullYear()-birth.getFullYear();
+ if(today.getMonth()<birth.getMonth()||
+   (today.getMonth()===birth.getMonth()&&today.getDate()<birth.getDate()))age--;
+ return age;
+}
+
+function updateAge(){
+ const age=calculateAge($("birth_date").value);
+ $("age").value=age===null?"":age;
+ $("ageStatus").textContent=age===null?"Select a valid date of birth.":
+  age<18?"Donor must be at least 18 years old.":"Age calculated automatically.";
+ updateNext();
+}
+
+function updateNext(){
+ const ready=emailVerified&&phoneVerified&&aadhaarChecked&&
+  !!homeGPSLocation&&calculateAge($("birth_date").value)>=18;
+ $("nextBtn").disabled=!ready||saving;
+ $("nextBtn").textContent=saving?"Please wait...":
+  ready?"Next →":"Complete Verifications & GPS First";
+}
+
+function saveForm(){
+ const data={};
+ const fields=[
+  "name","email","phone","birth_date","weight",
+  "gender","blood","state","district","area","pincode"
+ ];
+ for(const id of fields)data[id]=$(id).value;
+ if(homeGPSLocation)data.home_location=homeGPSLocation;
+ writeSaved(data);
+}
+
+
+function displayGPS(loc) {
+    if (!loc) return;
+
+    $("locationDetails").style.display = "block";
+
+    $("locationStatus").textContent =
+        "✓ Home GPS location saved successfully.";
+
+    $("getLocationBtn").textContent =
+        "✓ Home Location Saved";
+}
+
+
+function clearGPS(){
+ homeGPSLocation=null;
+ $("locationDetails").style.display="none";
+ $("locationStatus").textContent="Address changed. Detect GPS again.";
+ $("getLocationBtn").textContent="📍 Detect & Save My Home Location";
+ saveForm();
+ updateNext();
+}
+
+function restoreForm(){
+ const saved=readSaved();
+ for(const id of [
+  "name","email","phone","birth_date","weight",
+  "gender","blood","state","district","area","pincode"
+ ]){
+  if(typeof saved[id]==="string")$(id).value=saved[id];
+ }
+ const loc=saved.home_location;
+ if(loc){
+  const lat=Number(loc.latitude),lng=Number(loc.longitude),acc=Number(loc.accuracy);
+  if(Number.isFinite(lat)&&Number.isFinite(lng)&&Number.isFinite(acc)&&
+   lat>=-90&&lat<=90&&lng>=-180&&lng<=180&&acc>0){
+   homeGPSLocation=loc;
+   displayGPS(loc);
+  }
+ }
+ updateAge();
+ updateNext();
+}
+
+// OTP state is not restored from browser storage.
+// Server-side OTP verification remains authoritative.
+restoreForm();
+
+form.addEventListener("input",event=>{
+ const id=event.target.id;
+ if(id==="email"&&emailVerified&&
+   $("email").value.trim().toLowerCase()!==verifiedEmail){
+  setVerification("email",false);
+ }
+ if(id==="phone"&&phoneVerified&&
+   $("phone").value.trim()!==verifiedPhone){
+  setVerification("phone",false);
+ }
+ if(id==="aadhaar"&&aadhaarChecked){
+  aadhaarChecked=false;
+  $("aadhaarStatus").textContent="Aadhaar format not checked";
+  $("aadhaarStatus").className="verification-status pending";
+ }
+ saveForm();
+ updateNext();
+});
+
+$("birth_date").addEventListener("change",updateAge);
+
+for(const id of ["state","district","area","pincode"]){
+ $(id).addEventListener("change",()=>{
+  if(homeGPSLocation)clearGPS();
+ });
+}
+
+$("getLocationBtn").addEventListener("click",()=>{
+ if(!navigator.geolocation){
+  status("Geolocation is not supported in this browser.");
+  return;
+ }
+ const btn=$("getLocationBtn");
+ btn.disabled=true;
+ btn.textContent="Detecting location...";
+ $("locationStatus").textContent="Waiting for GPS permission...";
+
+ navigator.geolocation.getCurrentPosition(
+  position=>{
+   homeGPSLocation={
+    latitude:position.coords.latitude,
+    longitude:position.coords.longitude,
+    accuracy:position.coords.accuracy,
+    saved_at:new Date().toISOString(),
+    location_type:"home"
+   };
+   displayGPS(homeGPSLocation);
+   btn.disabled=false;
+   saveForm();
+   updateNext();
+  },
+  error=>{
+   const messages={
+    1:"Location permission denied. Allow location access.",
+    2:"Location unavailable. Enable GPS and retry.",
+    3:"Location request timed out. Retry."
+   };
+   $("locationStatus").textContent=messages[error.code]||"Unable to detect location.";
+   btn.disabled=false;
+   btn.textContent="Retry Detecting Home Location";
+  },
+  {enableHighAccuracy:true,timeout:20000,maximumAge:0}
+ );
+});
+
+// EMAIL OTP
+$("emailVerifyBtn").addEventListener("click",async()=>{
+ const email=$("email").value.trim().toLowerCase();
+ if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){
+  alert("Enter a valid email.");return;
+ }
+ const btn=$("emailVerifyBtn");
+ btn.disabled=true;btn.textContent="Sending...";
+ try{
+  await postJSON("/donor/send-email-otp",{email});
+  $("emailOtpSection").style.display="block";
+  $("emailStatus").textContent="OTP sent to email.";
+  alert("Email OTP sent.");
+ }catch(error){alert(error.message)}
+ finally{btn.disabled=false;btn.textContent="Resend OTP"}
+});
+
+$("verifyEmailOtpBtn").addEventListener("click",async()=>{
+ const email=$("email").value.trim().toLowerCase();
+ const otp=$("emailOtp").value.trim();
+ if(!/^\d{6}$/.test(otp)){alert("Enter a 6-digit OTP.");return}
+ const btn=$("verifyEmailOtpBtn");
+ btn.disabled=true;
+ try{
+  await postJSON("/donor/verify-email-otp",{email,otp});
+  setVerification("email",true);
+  $("emailOtp").value="";
+  alert("Email verified successfully.");
+ }catch(error){btn.disabled=false;alert(error.message)}
+});
+
+// PHONE OTP
+$("phoneOtpBtn").addEventListener("click",async()=>{
+ const phone=$("phone").value.trim();
+ if(!/^[6-9]\d{9}$/.test(phone)){
+  alert("Enter a valid 10-digit Indian phone number.");return;
+ }
+ const btn=$("phoneOtpBtn");
+ btn.disabled=true;btn.textContent="Sending...";
+ try{
+  await postJSON("/donor/send-phone-otp",{phone});
+  $("phoneOtpSection").style.display="block";
+  $("phoneStatus").textContent="OTP sent to phone.";
+  btn.textContent="Resend OTP";
+ }catch(error){
+  btn.textContent="Send OTP";
+  alert(error.message);
+ }finally{btn.disabled=false}
+});
+
+$("verifyPhoneBtn").addEventListener("click",async()=>{
+ const phone=$("phone").value.trim();
+ const otp=$("phoneOtp").value.trim();
+ if(!/^\d{6}$/.test(otp)){alert("Enter a 6-digit OTP.");return}
+ const btn=$("verifyPhoneBtn");
+ btn.disabled=true;
+ try{
+  await postJSON("/donor/verify-phone-otp",{phone,otp});
+  setVerification("phone",true);
+  $("phoneOtp").value="";
+  alert("Phone verified successfully.");
+ }catch(error){btn.disabled=false;alert(error.message)}
+});
+
+// AADHAAR FORMAT CHECK ONLY
+$("aadhaarVerifyBtn").addEventListener("click",()=>{
+ const aadhaar=$("aadhaar").value.trim();
+ if(!/^\d{12}$/.test(aadhaar)){
+  alert("Enter exactly 12 Aadhaar digits.");return;
+ }
+ aadhaarChecked=true;
+ $("aadhaar").readOnly=true;
+ $("aadhaarVerifyBtn").disabled=true;
+ $("aadhaarStatus").textContent="✓ Aadhaar Format Checked (Demo Only)";
+ $("aadhaarStatus").className="verification-status verified";
+ updateNext();
+ alert("Format checked. This is not UIDAI identity verification.");
+});
+
+async function getOrCreateFirebaseUser(email,password){
+ const current=auth.currentUser;
+ if(current&&current.email&&current.email.toLowerCase()===email)return current;
+ if(current)await signOut(auth);
+
+ try{
+  const credential=await createUserWithEmailAndPassword(auth,email,password);
+  return credential.user;
+ }catch(error){
+  if(error.code==="auth/email-already-in-use"){
+   const credential=await signInWithEmailAndPassword(auth,email,password);
+   return credential.user;
+  }
+  throw error;
+ }
+}
+
+// FINAL REGISTRATION → ENCRYPTED SERVER DRAFT
+form.addEventListener("submit",async event=>{
+ event.preventDefault();
+ if(saving)return;
+
+ if(!emailVerified||!phoneVerified||!aadhaarChecked){
+  alert("Complete Email, Phone and Aadhaar format checks.");return;
+ }
+ if(!form.checkValidity()){form.reportValidity();return}
+
+ const age=calculateAge($("birth_date").value);
+ const weight=Number($("weight").value);
+ const email=$("email").value.trim().toLowerCase();
+ const phone=$("phone").value.trim();
+ const aadhaar=$("aadhaar").value.trim();
+ const password=$("password").value;
+ const pincode=$("pincode").value.trim();
+
+ if(age===null||age<18){alert("Donor must be at least 18.");return}
+ if(!Number.isFinite(weight)||weight<=0||weight>500){
+  alert("Enter a valid weight.");return;
+ }
+ if(!/^[6-9]\d{9}$/.test(phone)){alert("Invalid phone number.");return}
+ if(!/^\d{12}$/.test(aadhaar)){alert("Invalid Aadhaar format.");return}
+ if(!/^\d{6}$/.test(pincode)){alert("Invalid pincode.");return}
+ if(!homeGPSLocation){alert("Detect home GPS location first.");return}
+ if(password.length<6){alert("Password must be at least 6 characters.");return}
+
+ saving=true;updateNext();
+
+ try{
+  const user=await getOrCreateFirebaseUser(email,password);
+  const token=await user.getIdToken();
+
+  const draft={
+   uid:user.uid,
+   full_name:$("name").value.trim(),
+   email,
+   phone,
+   aadhaar_number:aadhaar,
+   aadhaar_verified:true,
+   birth_date:$("birth_date").value,
+   age,
+   weight,
+   gender:$("gender").value,
+   blood_group:$("blood").value,
+   state:$("state").value.trim(),
+   district:$("district").value.trim(),
+   city:$("district").value.trim(),
+   area:$("area").value.trim(),
+   pincode,
+   home_location:{...homeGPSLocation},
+   role:"donor",
+   email_verified:true,
+   phone_verified:true
+  };
+
+  const result=await apiJSON("/donor/registration-draft",{
+   method:"POST",
+   headers:{
+    "Content-Type":"application/json",
+    "Authorization":"Bearer "+token
+   },
+   body:JSON.stringify(draft)
+  });
+
+  $("password").value="";
+  $("aadhaar").value="";
+  window.location.assign(result.review_url||"/register-review");
+
+ }catch(error){
+  console.error("Registration error:",error.code||"",error.message);
+  if(error.code==="auth/invalid-credential"||
+     error.code==="auth/wrong-password"){
+   status("Account already exists. Enter the correct password.");
+  }else{
+   status(error.message||"Registration failed.");
+  }
+ }finally{
+  saving=false;updateNext();
+ }
+});
+
+updateNext();
+</script>
+</body>
+</html>

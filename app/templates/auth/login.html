@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>संजीवनी | Login</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+<style>
+
+body{
+background:#f4f6f9;
+display:flex;
+justify-content:center;
+align-items:center;
+height:100vh;
+font-family:Arial,sans-serif;
+}
+
+.card{
+width:430px;
+border:none;
+border-radius:15px;
+box-shadow:0 10px 30px rgba(0,0,0,.15);
+}
+
+.card-header{
+background:#dc3545;
+color:white;
+text-align:center;
+padding:25px;
+border-radius:15px 15px 0 0;
+}
+
+.card-body{
+padding:30px;
+}
+
+.form-control{
+height:45px;
+}
+
+.btn-danger{
+height:45px;
+width:100%;
+}
+
+</style>
+
+</head>
+
+<body>
+
+<div class="card">
+
+<div class="card-header">
+
+<h2>🩸संजीवनी</h2>
+
+<p>Login to your account</p>
+
+</div>
+
+<div class="card-body">
+
+<div id="message"></div>
+
+<form id="loginForm">
+
+<div class="mb-3">
+
+<label>Email</label>
+
+<input
+type="email"
+id="email"
+class="form-control"
+required>
+
+</div>
+
+<div class="mb-3">
+
+<label>Password</label>
+
+<input
+type="password"
+id="password"
+class="form-control"
+required>
+
+</div>
+
+<button
+class="btn btn-danger"
+type="submit">
+
+Login
+
+</button>
+
+<div class="text-center mt-3">
+
+Don't have an account?
+
+<a href="/register">
+
+Register
+
+</a>
+
+</div>
+
+</form>
+
+</div>
+
+</div>
+
+<script type="module">
+import { initializeApp } from "https://www.gstatic.com/firebasejs/11.9.1/firebase-app.js";
+
+import {
+    getAuth,
+    signInWithEmailAndPassword
+} from "https://www.gstatic.com/firebasejs/11.9.1/firebase-auth.js";
+
+
+const firebaseConfig = {
+    apiKey: "AIzaSyCHf5Dc88eSEGsO3BPJ4ite3fOZAgpY_CE",
+    authDomain: "lifelink-bc2c6.firebaseapp.com",
+    projectId: "lifelink-bc2c6",
+    storageBucket: "lifelink-bc2c6.firebasestorage.app",
+    messagingSenderId: "569298582260",
+    appId: "1:569298582260:web:9de83d8068b3d08334fca1"
+};
+
+
+const app = initializeApp(firebaseConfig);
+const firebaseAuth = getAuth(app);
+
+const form = document.getElementById("loginForm");
+const message = document.getElementById("message");
+
+
+function showMessage(type, text) {
+    message.innerHTML = `
+        <div class="alert alert-${type}">
+            ${text}
+        </div>
+    `;
+}
+
+
+form.addEventListener("submit", async (e) => {
+
+    e.preventDefault();
+
+    const email = document.getElementById("email").value.trim();
+    const password = document.getElementById("password").value;
+
+    if (!email || !password) {
+        showMessage("danger", "Please enter email and password.");
+        return;
+    }
+
+    try {
+
+        showMessage("info", "Logging in...");
+
+        // ==========================================
+        // 1. FIREBASE AUTHENTICATION
+        // ==========================================
+
+        const userCredential = await signInWithEmailAndPassword(
+            firebaseAuth,
+            email,
+            password
+        );
+                
+        const user = userCredential.user;
+
+        console.log("Firebase UID:", user.uid);
+        console.log("Firebase Email:", user.email);
+
+        // ==========================================
+        // 2. GET FIREBASE ID TOKEN
+        // ==========================================
+
+        const token = await user.getIdToken(true);
+
+        // ==========================================
+        // 3. SEND TOKEN TO FLASK
+        // ==========================================
+
+        const response = await fetch("/verify-token", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json",
+                "Accept": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify({
+                idToken: token
+            })
+        });
+
+        const rawResponse = await response.text();
+
+        console.log("Status:", response.status);
+        console.log("Server response:", rawResponse);
+
+        let result;
+
+        try {
+            result = JSON.parse(rawResponse);
+        } catch (error) {
+
+            console.error("JSON Error:", error);
+
+            showMessage(
+                "danger",
+                "Server returned an invalid response. Check Flask /verify-token route."
+            );
+
+            return;
+        }
+
+
+        // ==========================================
+        // 4. FLASK TOKEN VERIFICATION
+        // ==========================================
+
+        if (!response.ok || !result.success) {
+
+            showMessage(
+                "danger",
+                result.message || "Login verification failed."
+            );
+
+            // Sign out if Flask rejects the account
+            await firebaseAuth.signOut();
+
+            return;
+        }
+
+
+        // ==========================================
+        // 5. ROLE BASED REDIRECT
+        // ==========================================
+
+        console.log("Logged-in role:", result.role);
+
+        if (result.role === "hospital") {
+
+            window.location.href = "/hospital/dashboard";
+
+        }
+
+        else if (result.role === "donor") {
+
+            window.location.href = "/donor/dashboard";
+
+        }
+
+        else if (result.role === "blood_bank") {
+
+            window.location.href = "/blood-bank/dashboard";
+
+        }
+
+        else if (result.role === "admin") {
+
+            window.location.href = "/admin/dashboard";
+
+        }
+
+        else {
+
+            showMessage(
+                "warning",
+                "Invalid user role."
+            );
+
+            await firebaseAuth.signOut();
+        }
+
+    }
+
+    catch (error) {
+
+        console.error("Firebase Login Error:", error);
+
+        let errorMessage = "Login failed.";
+
+        if (error.code === "auth/invalid-credential") {
+
+            errorMessage =
+                "Invalid email or password. Make sure this account exists in Firebase Authentication.";
+
+        }
+
+        else if (error.code === "auth/user-not-found") {
+
+            errorMessage =
+                "This email does not have a Firebase Authentication account.";
+
+        }
+
+        else if (error.code === "auth/wrong-password") {
+
+            errorMessage =
+                "Incorrect password.";
+
+        }
+
+        else if (error.code === "auth/invalid-email") {
+
+            errorMessage =
+                "Invalid email address.";
+
+        }
+
+        else if (error.code === "auth/too-many-requests") {
+
+            errorMessage =
+                "Too many login attempts. Please try again later.";
+
+        }
+
+        else {
+
+            errorMessage = error.message;
+        }
+
+        showMessage("danger", errorMessage);
+    }
+
+});
+</script>
+
+</body>
+</html>

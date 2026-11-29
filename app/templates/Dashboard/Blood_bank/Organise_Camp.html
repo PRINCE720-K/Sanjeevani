@@ -1,0 +1,1141 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Organise Blood Donation Camp | संजीवनी</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" rel="stylesheet">
+
+<style>
+:root { --primary:#198754; --background:#f4f6f9; }
+* { box-sizing:border-box; }
+body { background:var(--background); font-family:Arial,sans-serif; }
+.content { margin-left:250px; padding:30px; }
+.heading { color:var(--primary); font-weight:700; }
+.card {
+    border:0;
+    border-radius:15px;
+    box-shadow:0 5px 15px rgba(0,0,0,.06);
+}
+.form-label { font-weight:600; font-size:14px; }
+.form-control { border-radius:9px; padding:11px 13px; }
+.location-box {
+    background:#f8fafb;
+    border:1px solid #e5e9ef;
+    border-radius:14px;
+    padding:20px;
+}
+#campMap { width:100%; height:370px; border-radius:12px; z-index:0; }
+.search-results { max-height:240px; overflow-y:auto; background:white; }
+.search-result {
+    display:block;
+    width:100%;
+    padding:11px;
+    border:0;
+    border-bottom:1px solid #eee;
+    text-align:left;
+    background:white;
+}
+.search-result:hover { background:#eaf7ef; }
+.camp-card { border-left:4px solid var(--primary); }
+.camp-meta { color:#6c757d; font-size:14px; margin-bottom:10px; }
+.sidebar { z-index:1050 !important; }
+.donor-avatar {
+    width:38px;
+    height:38px;
+    border-radius:50%;
+    background:#e7f5ec;
+    color:#198754;
+    display:inline-flex;
+    align-items:center;
+    justify-content:center;
+    font-weight:700;
+}
+@media(max-width:768px) {
+    .content { margin-left:0; padding:15px; }
+    #campMap { height:300px; }
+    .location-box { padding:14px; }
+}
+</style>
+</head>
+
+<body>
+
+{% include 'Dashboard/Blood_bank/Blood_Bank_Sidebar.html' %}
+
+<main class="content">
+
+<h2 class="heading mb-2">
+    <i class="bi bi-calendar-heart"></i>
+    Organise Blood Donation Camp
+</h2>
+
+<p class="text-muted">
+    Create and manage blood donation camps with accurate locations.
+</p>
+
+<div id="message" class="alert d-none" role="alert"></div>
+
+<div class="card mt-4">
+    <div class="card-header bg-success text-white p-3">
+        <i class="bi bi-plus-circle"></i> Create New Camp
+    </div>
+
+    <div class="card-body p-4">
+        <form id="campForm">
+            <div class="row g-3">
+
+                <div class="col-12">
+                    <label class="form-label">Camp Name *</label>
+                    <input id="campName" name="camp_name"
+                           class="form-control" maxlength="120"
+                           placeholder="Blood Donation Camp"
+                           required>
+                </div>
+
+                <div class="col-12">
+                    <div class="location-box">
+
+                        <h5 class="mb-3">
+                            <i class="bi bi-geo-alt-fill text-danger"></i>
+                            Camp Location
+                        </h5>
+
+                        <label class="form-label">Search Camp Location</label>
+                        <div class="input-group mb-2">
+                            <input id="locationSearch"
+                                   class="form-control"
+                                   placeholder="Search city, hospital or landmark">
+                            <button type="button" id="searchLocationBtn"
+                                    class="btn btn-success">
+                                Search
+                            </button>
+                        </div>
+
+                        <div id="locationSearchResults"
+                             class="search-results mb-3"></div>
+
+                        <label class="form-label">Paste Google Maps Link</label>
+                        <div class="input-group mb-2">
+                            <input id="mapLink" type="url"
+                                   class="form-control"
+                                   placeholder="https://maps.app.goo.gl/...">
+                            <button type="button" id="useMapLinkBtn"
+                                    class="btn btn-outline-primary">
+                                Find Location
+                            </button>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 my-3">
+                            <button type="button" id="currentLocationBtn"
+                                    class="btn btn-outline-primary btn-sm">
+                                <i class="bi bi-crosshair"></i>
+                                Use My Location
+                            </button>
+
+                            <button type="button" id="resetLocationBtn"
+                                    class="btn btn-outline-secondary btn-sm">
+                                Reset Location
+                            </button>
+                        </div>
+
+                        <div id="campMap"></div>
+
+                        <p class="small text-muted mt-2">
+                            Search, click on the map or drag the marker
+                            to select the camp location.
+                        </p>
+
+                        <a id="googleMapsLink" href="#"
+                           target="_blank"
+                           rel="noopener noreferrer"
+                           class="btn btn-outline-success btn-sm d-none">
+                            <i class="bi bi-geo-alt-fill"></i>
+                            View Location in Google Maps
+                        </a>
+
+                        <label class="form-label mt-3">
+                            Selected Camp Address *
+                        </label>
+
+                        <textarea id="campLocation" name="location"
+                                  class="form-control"
+                                  rows="3" maxlength="250"
+                                  required></textarea>
+
+                        <div id="locationStatus"
+                             class="small text-muted mt-3">
+                            No camp location selected.
+                        </div>
+
+                        <input type="hidden" id="campLatitude" name="latitude">
+                        <input type="hidden" id="campLongitude" name="longitude">
+                        <input type="hidden" id="campPlaceId" name="place_id">
+
+                    </div>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Camp Date *</label>
+                    <input type="date" id="campDate"
+                           name="camp_date"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Start Time *</label>
+                    <input type="time" id="startTime"
+                           name="start_time"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">End Time *</label>
+                    <input type="time" id="endTime"
+                           name="end_time"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-md-4">
+                    <label class="form-label">Maximum Donors *</label>
+                    <input type="number" id="maxDonors"
+                           name="max_donors"
+                           min="1" max="10000"
+                           class="form-control" required>
+                </div>
+
+                <div class="col-12">
+                    <label class="form-label">Description</label>
+                    <textarea id="campDescription"
+                              name="description"
+                              class="form-control"
+                              rows="3" maxlength="1000"></textarea>
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" id="createBtn"
+                            class="btn btn-success">
+                        <i class="bi bi-plus-circle"></i>
+                        Create Camp
+                    </button>
+                </div>
+
+            </div>
+        </form>
+    </div>
+</div>
+
+<div class="d-flex justify-content-between align-items-center mt-5 mb-3">
+    <h4 class="mb-0">My Donation Camps</h4>
+    <button id="refreshCampsBtn" type="button"
+            class="btn btn-outline-success btn-sm">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+    </button>
+</div>
+
+<div id="campList" class="row g-3"></div>
+
+</main>
+
+<!-- REGISTERED DONORS MODAL -->
+<div class="modal fade" id="registrationsModal"
+     tabindex="-1" aria-hidden="true">
+    <div class="modal-dialog modal-lg modal-dialog-scrollable">
+        <div class="modal-content">
+
+            <div class="modal-header bg-success text-white">
+                <div>
+                    <h5 class="modal-title">
+                        <i class="bi bi-people-fill"></i>
+                        Registered Donors
+                    </h5>
+                    <small id="registrationCampName"></small>
+                </div>
+                <button type="button"
+                        class="btn-close btn-close-white"
+                        data-bs-dismiss="modal"
+                        aria-label="Close"></button>
+            </div>
+
+            <div class="modal-body">
+
+                <div class="d-flex flex-wrap justify-content-between
+                            align-items-center gap-2 mb-3">
+
+                    <span class="badge bg-success fs-6">
+                        Total Registered:
+                        <span id="totalRegistrations">0</span>
+                    </span>
+
+                    <input type="search"
+                           id="donorSearch"
+                           class="form-control"
+                           style="max-width:260px"
+                           placeholder="Search donor name or phone">
+                </div>
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>#</th>
+                                <th>Donor Name</th>
+                                <th>Phone Number</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody id="registrationsTableBody">
+                            <tr>
+                                <td colspan="4" class="text-center text-muted">
+                                    Loading...
+                                </td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+            </div>
+
+            <div class="modal-footer">
+                <button type="button"
+                        class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                    Close
+                </button>
+            </div>
+
+        </div>
+    </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+
+<script>
+"use strict";
+
+const $ = id => document.getElementById(id);
+
+const form = $("campForm");
+const message = $("message");
+const campList = $("campList");
+const latitudeInput = $("campLatitude");
+const longitudeInput = $("campLongitude");
+const locationInput = $("campLocation");
+
+const DEFAULT_LOCATION = [22.9734, 78.6569];
+
+const map = L.map("campMap").setView(DEFAULT_LOCATION, 5);
+
+L.tileLayer(
+    "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png",
+    {
+        maxZoom: 19,
+        attribution: "&copy; OpenStreetMap contributors"
+    }
+).addTo(map);
+
+let marker = null;
+let locationRequestId = 0;
+let currentRegistrations = [];
+
+const registrationsModal = new bootstrap.Modal(
+    $("registrationsModal")
+);
+
+function showMessage(text, type = "success") {
+    message.className = `alert alert-${type} mt-3`;
+    message.textContent = text;
+}
+
+function locationStatus(text, error = false) {
+    $("locationStatus").textContent = text;
+    $("locationStatus").className =
+        error ? "small text-danger mt-3" : "small text-success mt-3";
+}
+
+function validCoordinates(lat, lng) {
+    return Number.isFinite(lat) &&
+        Number.isFinite(lng) &&
+        lat >= -90 && lat <= 90 &&
+        lng >= -180 && lng <= 180;
+}
+
+function mapsUrl(lat, lng) {
+    return "https://www.google.com/maps/search/?api=1&query=" +
+        encodeURIComponent(`${lat},${lng}`);
+}
+
+function directionsUrl(lat, lng) {
+    return "https://www.google.com/maps/dir/?api=1&destination=" +
+        encodeURIComponent(`${lat},${lng}`);
+}
+
+function updateMapLink(lat, lng) {
+    const link = $("googleMapsLink");
+
+    if (!validCoordinates(lat, lng)) {
+        link.classList.add("d-none");
+        link.removeAttribute("href");
+        return;
+    }
+
+    link.href = mapsUrl(lat, lng);
+    link.classList.remove("d-none");
+}
+
+function setMarker(lat, lng) {
+    if (!marker) {
+        marker = L.marker([lat, lng], {
+            draggable: true
+        }).addTo(map);
+
+        marker.on("dragend", () => {
+            const pos = marker.getLatLng();
+            selectLocation(pos.lat, pos.lng);
+        });
+    } else {
+        marker.setLatLng([lat, lng]);
+    }
+
+    map.setView([lat, lng], 16);
+}
+
+function saveLocation(lat, lng, address) {
+    if (!validCoordinates(lat, lng)) {
+        locationStatus("Invalid location.", true);
+        return;
+    }
+
+    latitudeInput.value = String(lat);
+    longitudeInput.value = String(lng);
+    locationInput.value = address || "";
+
+    setMarker(lat, lng);
+    updateMapLink(lat, lng);
+
+    locationStatus("Camp location selected successfully.");
+}
+
+async function reverseGeocode(lat, lng, requestId) {
+    const url =
+        "https://nominatim.openstreetmap.org/reverse?format=jsonv2" +
+        "&lat=" + encodeURIComponent(lat) +
+        "&lon=" + encodeURIComponent(lng);
+
+    const response = await fetch(url);
+
+    if (!response.ok) {
+        throw new Error("Address lookup unavailable.");
+    }
+
+    const data = await response.json();
+
+    if (requestId !== locationRequestId) return;
+
+    if (data.display_name) {
+        saveLocation(lat, lng, data.display_name);
+    }
+}
+
+async function selectLocation(lat, lng, label = "") {
+    lat = Number(lat);
+    lng = Number(lng);
+
+    if (!validCoordinates(lat, lng)) {
+        locationStatus("Invalid coordinates.", true);
+        return;
+    }
+
+    const requestId = ++locationRequestId;
+
+    saveLocation(lat, lng, label);
+    locationStatus("Finding selected address...");
+
+    try {
+        await reverseGeocode(lat, lng, requestId);
+    } catch {
+        if (requestId === locationRequestId) {
+            locationStatus(
+                "Location selected. Enter address manually if needed."
+            );
+        }
+    }
+}
+
+map.on("click", event => {
+    selectLocation(event.latlng.lat, event.latlng.lng);
+});
+
+async function searchLocations() {
+    const query = $("locationSearch").value.trim();
+    const resultsBox = $("locationSearchResults");
+
+    if (query.length < 3) {
+        locationStatus("Enter at least 3 characters.", true);
+        return;
+    }
+
+    const btn = $("searchLocationBtn");
+    btn.disabled = true;
+    btn.textContent = "Searching...";
+    resultsBox.replaceChildren();
+
+    try {
+        const url =
+            "https://nominatim.openstreetmap.org/search?format=jsonv2" +
+            "&limit=5&q=" + encodeURIComponent(query);
+
+        const response = await fetch(url);
+
+        if (!response.ok) throw new Error("Search unavailable.");
+
+        const results = await response.json();
+
+        if (!results.length) {
+            locationStatus("No locations found.", true);
+            return;
+        }
+
+        results.forEach(result => {
+            const option = document.createElement("button");
+            option.type = "button";
+            option.className = "search-result";
+            option.textContent = result.display_name;
+
+            option.addEventListener("click", () => {
+                resultsBox.replaceChildren();
+                $("locationSearch").value = result.display_name;
+
+                ++locationRequestId;
+                saveLocation(
+                    Number(result.lat),
+                    Number(result.lon),
+                    result.display_name
+                );
+            });
+
+            resultsBox.appendChild(option);
+        });
+
+        locationStatus("Select a location from the results.");
+    } catch (error) {
+        locationStatus(error.message, true);
+    } finally {
+        btn.disabled = false;
+        btn.textContent = "Search";
+    }
+}
+
+$("searchLocationBtn").addEventListener("click", searchLocations);
+
+$("locationSearch").addEventListener("keydown", event => {
+    if (event.key === "Enter") {
+        event.preventDefault();
+        searchLocations();
+    }
+});
+
+function extractCoordinates(url) {
+    const decoded = decodeURIComponent(url);
+
+    let match = decoded.match(
+        /@(-?\d+(?:\.\d+)?),(-?\d+(?:\.\d+)?)/
+    );
+
+    if (!match) {
+        match = decoded.match(
+            /!3d(-?\d+(?:\.\d+)?)!4d(-?\d+(?:\.\d+)?)/
+        );
+    }
+
+    if (!match) {
+        const parsed = new URL(decoded);
+
+        for (const key of ["q", "query", "ll", "center"]) {
+            const value = parsed.searchParams.get(key) || "";
+
+            match = value.match(
+                /(-?\d+(?:\.\d+)?),\s*(-?\d+(?:\.\d+)?)/
+            );
+
+            if (match) break;
+        }
+    }
+
+    if (!match) return null;
+
+    const lat = Number(match[1]);
+    const lng = Number(match[2]);
+
+    return validCoordinates(lat, lng) ? { lat, lng } : null;
+}
+
+$("useMapLinkBtn").addEventListener("click", async function() {
+    const value = $("mapLink").value.trim();
+
+    if (!value) {
+        locationStatus("Paste a Google Maps link.", true);
+        return;
+    }
+
+    let parsed;
+
+    try {
+        parsed = new URL(value);
+    } catch {
+        locationStatus("Invalid URL.", true);
+        return;
+    }
+
+    const allowedHosts = [
+        "google.com",
+        "www.google.com",
+        "maps.google.com",
+        "google.co.in",
+        "www.google.co.in",
+        "maps.app.goo.gl",
+        "goo.gl"
+    ];
+
+    if (
+        parsed.protocol !== "https:" ||
+        !allowedHosts.includes(parsed.hostname)
+    ) {
+        locationStatus("Use a valid Google Maps HTTPS link.", true);
+        return;
+    }
+
+    this.disabled = true;
+    this.textContent = "Finding...";
+
+    try {
+        let coordinates = extractCoordinates(value);
+
+        if (!coordinates) {
+            const response = await fetch(
+                "/blood-bank/resolve-map-link",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    },
+                    credentials: "same-origin",
+                    body: JSON.stringify({ map_url: value })
+                }
+            );
+
+            const data = await response.json();
+
+            if (!response.ok || !data.success) {
+                throw new Error(
+                    data.message || "Unable to resolve map link."
+                );
+            }
+
+            coordinates = {
+                lat: Number(data.latitude),
+                lng: Number(data.longitude)
+            };
+        }
+
+        await selectLocation(
+            coordinates.lat,
+            coordinates.lng,
+            "Google Maps selected location"
+        );
+
+    } catch (error) {
+        locationStatus(error.message, true);
+    } finally {
+        this.disabled = false;
+        this.textContent = "Find Location";
+    }
+});
+
+$("currentLocationBtn").addEventListener("click", () => {
+    if (!navigator.geolocation) {
+        locationStatus("GPS unavailable.", true);
+        return;
+    }
+
+    locationStatus("Detecting location...");
+
+    navigator.geolocation.getCurrentPosition(
+        position => {
+            selectLocation(
+                position.coords.latitude,
+                position.coords.longitude
+            );
+        },
+        error => locationStatus(error.message, true),
+        {
+            enableHighAccuracy: true,
+            timeout: 15000,
+            maximumAge: 0
+        }
+    );
+});
+
+function clearLocation() {
+    ++locationRequestId;
+
+    latitudeInput.value = "";
+    longitudeInput.value = "";
+    locationInput.value = "";
+
+    $("locationSearch").value = "";
+    $("mapLink").value = "";
+    $("locationSearchResults").replaceChildren();
+
+    if (marker) {
+        map.removeLayer(marker);
+        marker = null;
+    }
+
+    map.setView(DEFAULT_LOCATION, 5);
+    updateMapLink(NaN, NaN);
+    locationStatus("No camp location selected.");
+}
+
+$("resetLocationBtn").addEventListener("click", clearLocation);
+
+function updateMinimumDate() {
+    const now = new Date();
+    const date = [
+        now.getFullYear(),
+        String(now.getMonth() + 1).padStart(2, "0"),
+        String(now.getDate()).padStart(2, "0")
+    ].join("-");
+
+    $("campDate").min = date;
+}
+
+updateMinimumDate();
+
+form.addEventListener("submit", async event => {
+    event.preventDefault();
+
+    if (!form.reportValidity()) return;
+
+    const lat = Number(latitudeInput.value);
+    const lng = Number(longitudeInput.value);
+
+    if (
+        !latitudeInput.value ||
+        !longitudeInput.value ||
+        !validCoordinates(lat, lng)
+    ) {
+        showMessage("Select a valid camp location.", "danger");
+        return;
+    }
+
+    if ($("endTime").value <= $("startTime").value) {
+        showMessage("End time must be later than start time.", "danger");
+        return;
+    }
+
+    const btn = $("createBtn");
+    btn.disabled = true;
+    btn.textContent = "Creating Camp...";
+
+    try {
+        const payload = Object.fromEntries(
+            new FormData(form).entries()
+        );
+
+        payload.latitude = lat;
+        payload.longitude = lng;
+        payload.max_donors = Number(payload.max_donors);
+        payload.map_url = mapsUrl(lat, lng);
+
+        const response = await fetch("/blood-bank/camps", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            credentials: "same-origin",
+            body: JSON.stringify(payload)
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(data.message || "Camp creation failed.");
+        }
+
+        showMessage(
+            data.message || "Camp created successfully."
+        );
+
+        form.reset();
+        clearLocation();
+        updateMinimumDate();
+        await loadCamps();
+
+    } catch (error) {
+        showMessage(error.message, "danger");
+    } finally {
+        btn.disabled = false;
+        btn.innerHTML =
+            '<i class="bi bi-plus-circle"></i> Create Camp';
+    }
+});
+
+// =====================================
+// LOAD CAMPS
+// =====================================
+
+async function loadCamps() {
+    campList.replaceChildren();
+
+    try {
+        const response = await fetch("/blood-bank/camps", {
+            credentials: "same-origin"
+        });
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load camps."
+            );
+        }
+
+        const camps = (data.camps || []).filter(camp =>
+            ["upcoming", "active", "published"].includes(
+                String(camp.status || "").toLowerCase()
+            )
+        );
+
+        if (!camps.length) {
+            campList.textContent = "No active camps found.";
+            return;
+        }
+
+        camps.forEach(camp => {
+            const col = document.createElement("div");
+            col.className = "col-md-6 col-xl-4";
+
+            const card = document.createElement("div");
+            card.className = "card camp-card p-3 h-100";
+
+            function addText(tag, text, className = "") {
+                const el = document.createElement(tag);
+                el.className = className;
+                el.textContent = text;
+                card.appendChild(el);
+            }
+
+            addText(
+                "h5",
+                camp.camp_name || "Blood Donation Camp"
+            );
+
+            addText(
+                "p",
+                camp.location || "Address unavailable",
+                "camp-meta"
+            );
+
+            addText(
+                "p",
+                `${camp.camp_date || ""} | ` +
+                `${camp.start_time || ""} - ${camp.end_time || ""}`,
+                "camp-meta"
+            );
+
+            addText(
+                "p",
+                `Registered: ${camp.registered_donors || 0} / ` +
+                `${camp.max_donors || 0}`,
+                "camp-meta"
+            );
+
+            if (camp.description) {
+                addText(
+                    "p",
+                    camp.description,
+                    "small text-muted"
+                );
+            }
+
+            const actions = document.createElement("div");
+            actions.className = "d-flex flex-wrap gap-2 mt-auto";
+
+            const lat = Number(camp.latitude);
+            const lng = Number(camp.longitude);
+
+            if (
+                camp.latitude != null &&
+                camp.longitude != null &&
+                validCoordinates(lat, lng)
+            ) {
+                const view = document.createElement("a");
+                view.className = "btn btn-outline-success btn-sm";
+                view.textContent = "View Location";
+                view.href = mapsUrl(lat, lng);
+                view.target = "_blank";
+                view.rel = "noopener noreferrer";
+
+                const directions = document.createElement("a");
+                directions.className = "btn btn-success btn-sm";
+                directions.textContent = "Get Directions";
+                directions.href = directionsUrl(lat, lng);
+                directions.target = "_blank";
+                directions.rel = "noopener noreferrer";
+
+                actions.append(view, directions);
+            }
+
+            const registrations = document.createElement("button");
+            registrations.type = "button";
+            registrations.className =
+                "btn btn-outline-primary btn-sm";
+            registrations.innerHTML =
+                '<i class="bi bi-people-fill"></i> View Registrations';
+
+            registrations.addEventListener("click", () => {
+                viewRegistrations(
+                    camp.id,
+                    camp.camp_name || "Blood Donation Camp"
+                );
+            });
+
+            actions.appendChild(registrations);
+
+            if (["upcoming", "active"].includes(
+                String(camp.status || "").toLowerCase()
+            )) {
+                const cancel = document.createElement("button");
+                cancel.type = "button";
+                cancel.className = "btn btn-outline-danger btn-sm";
+                cancel.textContent = "Cancel Camp";
+
+                cancel.addEventListener("click", () => {
+                    cancelCamp(camp.id);
+                });
+
+                actions.appendChild(cancel);
+            }
+
+            card.appendChild(actions);
+            col.appendChild(card);
+            campList.appendChild(col);
+        });
+
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+// =====================================
+// VIEW REGISTERED DONORS
+// =====================================
+
+async function viewRegistrations(campId, campName) {
+    $("registrationCampName").textContent = campName;
+    $("totalRegistrations").textContent = "...";
+    $("donorSearch").value = "";
+    currentRegistrations = [];
+
+    const tbody = $("registrationsTableBody");
+    tbody.replaceChildren();
+
+    const loadingRow = document.createElement("tr");
+    const loadingCell = document.createElement("td");
+
+    loadingCell.colSpan = 4;
+    loadingCell.className = "text-center text-muted py-4";
+    loadingCell.textContent = "Loading registered donors...";
+
+    loadingRow.appendChild(loadingCell);
+    tbody.appendChild(loadingRow);
+
+    registrationsModal.show();
+
+    try {
+        const response = await fetch(
+            `/blood-bank/camps/${encodeURIComponent(campId)}/registrations`,
+            { credentials: "same-origin" }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to load registrations."
+            );
+        }
+
+        currentRegistrations = Array.isArray(data.registrations)
+            ? data.registrations
+            : [];
+
+        $("totalRegistrations").textContent =
+            data.total ?? currentRegistrations.length;
+
+        renderRegistrations(currentRegistrations);
+
+    } catch (error) {
+        tbody.replaceChildren();
+
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+        cell.className = "text-center text-danger py-4";
+        cell.textContent = error.message;
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+    }
+}
+
+// =====================================
+// DONOR TABLE RENDER
+// =====================================
+
+function renderRegistrations(registrations) {
+    const tbody = $("registrationsTableBody");
+    tbody.replaceChildren();
+
+    if (!registrations.length) {
+        const row = document.createElement("tr");
+        const cell = document.createElement("td");
+
+        cell.colSpan = 4;
+        cell.className = "text-center text-muted py-4";
+        cell.textContent = "No registered donors found.";
+
+        row.appendChild(cell);
+        tbody.appendChild(row);
+        return;
+    }
+
+    registrations.forEach((donor, index) => {
+        const name = donor.donor_name || "Unknown Donor";
+        const phone = donor.donor_phone || "Not Available";
+        const status = donor.status || "registered";
+
+        const row = document.createElement("tr");
+
+        const numberCell = document.createElement("td");
+        numberCell.textContent = index + 1;
+
+        const nameCell = document.createElement("td");
+        const nameWrapper = document.createElement("div");
+        nameWrapper.className = "d-flex align-items-center gap-2";
+
+        const avatar = document.createElement("span");
+        avatar.className = "donor-avatar";
+        avatar.textContent = name.charAt(0).toUpperCase();
+
+        const nameText = document.createElement("span");
+        nameText.textContent = name;
+        nameText.className = "fw-semibold";
+
+        nameWrapper.append(avatar, nameText);
+        nameCell.appendChild(nameWrapper);
+
+        const phoneCell = document.createElement("td");
+
+        const phoneLink = document.createElement("a");
+
+        const normalizedPhone = String(phone)
+            .replace(/[\s()-]/g, "");
+
+        if (/^\+?\d{10,15}$/.test(normalizedPhone)) {
+            phoneLink.href = `tel:${normalizedPhone}`;
+            phoneLink.textContent = phone;
+            phoneLink.className = "text-decoration-none";
+            phoneCell.appendChild(phoneLink);
+        } else {
+            phoneCell.textContent = phone;
+        }
+
+        const statusCell = document.createElement("td");
+        const badge = document.createElement("span");
+
+        badge.className = "badge bg-success";
+        badge.textContent = status;
+
+        statusCell.appendChild(badge);
+
+        row.append(
+            numberCell,
+            nameCell,
+            phoneCell,
+            statusCell
+        );
+
+        tbody.appendChild(row);
+    });
+}
+
+// =====================================
+// SEARCH DONOR
+// =====================================
+
+$("donorSearch").addEventListener("input", function() {
+    const query = this.value.trim().toLowerCase();
+
+    const filtered = currentRegistrations.filter(donor => {
+        const name = String(
+            donor.donor_name || ""
+        ).toLowerCase();
+
+        const phone = String(
+            donor.donor_phone || ""
+        ).toLowerCase();
+
+        return name.includes(query) || phone.includes(query);
+    });
+
+    renderRegistrations(filtered);
+});
+
+// =====================================
+// CANCEL CAMP
+// =====================================
+
+async function cancelCamp(campId) {
+    if (!confirm("Cancel this camp?")) return;
+
+    try {
+        const response = await fetch(
+            `/blood-bank/camps/${encodeURIComponent(campId)}/cancel`,
+            {
+                method: "POST",
+                credentials: "same-origin"
+            }
+        );
+
+        const data = await response.json();
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Unable to cancel camp."
+            );
+        }
+
+        showMessage(data.message || "Camp cancelled.");
+        await loadCamps();
+
+    } catch (error) {
+        showMessage(error.message, "danger");
+    }
+}
+
+$("refreshCampsBtn").addEventListener("click", loadCamps);
+
+setTimeout(() => map.invalidateSize(), 300);
+loadCamps();
+
+</script>
+</body>
+</html>

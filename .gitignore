@@ -1,0 +1,20 @@
+venv/
+.env
+__pycache__/
+instance/
+*.pyc
+# Secrets
+.env
+.env.*
+!.env.example
+serviceAccountKey.json
+
+# Python virtual environments and cache
+venv/
+venv312/
+.venv/
+__pycache__/
+*.py[cod]
+
+# Flask local data
+instance/

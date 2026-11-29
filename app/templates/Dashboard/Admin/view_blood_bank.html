@@ -1,0 +1,174 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>View Blood Bank | संजीवनी Admin</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet"
+    >
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+        .sidebar{height:100vh;background:#6f42c1;color:white;position:fixed;width:240px;padding-top:20px;}
+.sidebar a{color:white;text-decoration:none;display:block;padding:14px;border-radius:8px;margin:5px;}
+.sidebar a:hover{background:white;color:#6f42c1;}
+        .content {
+            margin-left: 250px;
+            padding: 25px;
+        }
+
+
+        .details-card {
+            border: none;
+            border-radius: 16px;
+            box-shadow: 0 5px 20px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+        }
+
+        .details-header {
+            background: #6f42c1;
+            color: white;
+            padding: 22px;
+        }
+
+        .section-title {
+            color: #6f42c1;
+            font-weight: 700;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin: 25px 0 18px;
+        }
+
+        .detail-item {
+            background: #f8f9fc;
+            border: 1px solid #edf0f5;
+            border-radius: 10px;
+            padding: 14px;
+            height: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            color: #212529;
+            font-weight: 600;
+            margin-bottom: 0;
+            white-space: pre-wrap;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="content">
+
+        <div class="d-flex justify-content-between align-items-center
+                    flex-wrap gap-3 mb-4">
+            <div>
+                <h2 class="fw-bold mb-1">Blood Bank Details</h2>
+                <p class="text-muted mb-0">
+                    Complete registered profile information
+                </p>
+            </div>
+
+            <a href="{{ url_for('admin.blood_banks') }}"
+               class="btn btn-secondary">
+                Back to Blood Banks
+            </a>
+        </div>
+
+        <div class="card details-card">
+
+            <div class="details-header">
+                <h4 class="mb-2">
+                    {{ bank.get('name')
+                       or bank.get('full_name')
+                       or bank.get('blood_bank_name')
+                       or bank.get('organization_name')
+                       or 'Blood Bank' }}
+                </h4>
+
+                <span class="badge
+                    {% if bank.get('status', 'pending')|lower == 'active' %}
+                        bg-success
+                    {% elif bank.get('status', 'pending')|lower == 'rejected' %}
+                        bg-danger
+                    {% else %}
+                        bg-warning text-dark
+                    {% endif %}">
+                    {{ bank.get('status', 'pending')|title }}
+                </span>
+            </div>
+
+            <div class="card-body p-4">
+
+                <!-- Basic Information -->
+                <h5 class="section-title">Basic Information</h5>
+
+                <div class="row g-3">
+
+                    {% set basic_fields = [
+                        ('Blood Bank Name', ['name', 'full_name', 'blood_bank_name', 'organization_name']),
+                        ('Email', ['email', 'email_address']),
+                        ('Phone', ['phone', 'phone_number', 'mobile', 'mobile_number']),
+                        ('Alternate Phone', ['alternate_phone', 'alternate_mobile']),
+                        ('City', ['city']),
+                        ('State', ['state']),
+                        ('District', ['district']),
+                        ('Pincode', ['pincode', 'pin_code', 'postal_code']),
+                        ('Address', ['address', 'full_address', 'location']),
+                        ('Landmark', ['landmark']),
+                        ('Country', ['country'])
+                    ] %}
+
+                    {% for label, keys in basic_fields %}
+                        {% set value = namespace(found='') %}
+
+                        {% for key in keys %}
+                            {% if not value.found and bank.get(key) is not none %}
+                                {% set value.found = bank.get(key) %}
+                            {% endif %}
+                        {% endfor %}
+
+                        {% if value.found != '' %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">{{ label }}</div>
+                                <p class="detail-value">{{ value.found }}</p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+
+                </div>
+
+                <!-- Additional sensitive/internal fields intentionally hidden -->
+            </div>
+        </div>
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

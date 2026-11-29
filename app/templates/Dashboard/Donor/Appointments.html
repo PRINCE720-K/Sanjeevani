@@ -1,0 +1,396 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>संजीवनी | My Appointments</title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+<style>
+
+body {
+    background: #f4f6f9;
+}
+
+.sidebar {
+    height: 100vh;
+    background: #dc3545;
+    color: white;
+    position: fixed;
+    width: 240px;
+    padding-top: 20px;
+}
+
+.sidebar h3 {
+    text-align: center;
+}
+.status-accepted {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+.sidebar a {
+    color: white;
+    text-decoration: none;
+    display: block;
+    padding: 14px;
+    border-radius: 8px;
+    margin: 5px 10px;
+}
+
+.sidebar a:hover {
+    background: white;
+    color: #dc3545;
+}
+
+.content {
+    margin-left: 250px;
+    padding: 25px;
+}
+
+.card {
+    border: none;
+    border-radius: 15px;
+    box-shadow: 0 5px 15px rgba(0,0,0,.08);
+}
+
+.status {
+    padding: 6px 12px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+.status-pending {
+    background: #fff3cd;
+    color: #856404;
+}
+
+.status-confirmed {
+    background: #d1e7dd;
+    color: #0f5132;
+}
+
+.status-completed {
+    background: #cfe2ff;
+    color: #084298;
+}
+
+.status-cancelled {
+    background: #f8d7da;
+    color: #842029;
+}
+
+@media(max-width:768px) {
+
+    .sidebar {
+                width: 70px;
+            }
+
+            .sidebar h3 {
+                font-size: 20px;
+            }
+
+            .sidebar a {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .sidebar i {
+                font-size: 20px;
+            }
+
+            .content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+}
+
+</style>
+
+</head>
+
+<body>
+
+{% include "donor_sidebar.html" %}
+
+<div class="content">
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+    <div>
+        <h2>
+            <i class="bi bi-calendar-event text-danger"></i>
+            My Appointments
+        </h2>
+
+        <p class="text-muted mb-0">
+            View your blood donation appointments
+        </p>
+    </div>
+
+</div>
+
+
+<!-- =====================================================
+     APPOINTMENTS
+====================================================== -->
+
+<div class="card">
+
+    <div class="card-header bg-danger text-white">
+
+        <i class="bi bi-calendar-check"></i>
+
+        Donation Appointments
+
+    </div>
+
+
+    <div class="card-body p-0">
+
+        <div class="table-responsive">
+
+            <table class="table table-hover align-middle mb-0">
+
+                <thead class="table-light">
+
+                    <tr>
+
+                        <th>Hospital</th>
+
+                        <th>Blood Group</th>
+
+                        <th>Date</th>
+
+                        <th>Time</th>
+
+                        <th>Location</th>
+
+                        <th>Status</th>
+
+                        <th>Action</th>
+
+                    </tr>
+
+                </thead>
+
+
+                <tbody>
+
+                {% if appointments %}
+
+                    {% for appointment in appointments %}
+
+                    <tr>
+
+                        <td>
+
+                            <strong>
+                                {{ appointment.hospital_name }}
+                            </strong>
+
+                        </td>
+
+
+                        <td>
+
+                            <span class="badge bg-danger">
+
+                                {{ appointment.blood_group }}
+
+                            </span>
+
+                        </td>
+
+
+                        <td>
+
+                            {{ appointment.date }}
+
+                        </td>
+
+
+                        <td>
+
+                            {{ appointment.time }}
+
+                        </td>
+
+
+                        <td>
+
+                            <i class="bi bi-geo-alt"></i>
+
+                            {{ appointment.location }}
+
+                        </td>
+
+
+                        <td>
+
+                            {% set status = appointment.status|lower %}
+
+{% if status == "accepted" %}
+    <span class="status status-confirmed">Accepted</span>
+
+{% elif status == "in_progress" %}
+    <span class="status status-pending">In Progress</span>
+
+{% elif status == "completed" %}
+    <span class="status status-completed">Completed</span>
+
+{% elif status == "cancelled" %}
+    <span class="status status-cancelled">Cancelled</span>
+
+{% elif status == "pending" %}
+    <span class="status status-pending">Pending</span>
+
+{% else %}
+    <span class="badge bg-secondary">{{ appointment.status }}</span>
+{% endif %}
+
+                        </td>
+
+
+                        <td>
+
+                            <a
+    href="{{ url_for('donor.accepted_appointment_details', record_id=appointment.id) }}"
+    class="btn btn-primary btn-sm"
+>
+    <i class="bi bi-eye"></i>
+    View
+</a>
+
+
+                            {% if status == "pending" or status == "confirmed" %}
+
+                            <button
+                                class="btn btn-outline-danger btn-sm"
+                                onclick="cancelAppointment('{{ appointment.id }}')">
+
+                                <i class="bi bi-x-circle"></i>
+
+                                Cancel
+
+                            </button>
+
+                            {% endif %}
+
+                        </td>
+
+                    </tr>
+
+                    {% endfor %}
+
+                {% else %}
+
+                    <tr>
+
+                        <td
+                            colspan="7"
+                            class="text-center py-5 text-muted">
+
+                            <i
+                                class="bi bi-calendar-x"
+                                style="font-size:40px;">
+                            </i>
+
+                            <br><br>
+
+                            No appointments available.
+
+                            <br>
+
+                            Your appointments will appear here
+                            when a hospital schedules a donation.
+
+                        </td>
+
+                    </tr>
+
+                {% endif %}
+
+                </tbody>
+
+            </table>
+
+        </div>
+
+    </div>
+
+</div>
+</div>
+
+<script>
+
+async function cancelAppointment(appointmentId) {
+
+    const confirmCancel =
+        confirm(
+            "Are you sure you want to cancel this appointment?"
+        );
+
+    if (!confirmCancel) {
+        return;
+    }
+
+
+    try {
+
+        const response =
+            await fetch(
+                "/donor/appointment/" +
+                appointmentId +
+                "/cancel",
+                {
+                    method: "POST",
+                    headers: {
+                        "Content-Type": "application/json"
+                    }
+                }
+            );
+
+
+        const result =
+            await response.json();
+
+
+        if (result.success) {
+
+            alert(
+                "Appointment cancelled successfully."
+            );
+
+            location.reload();
+
+        } else {
+
+            alert(
+                result.message ||
+                "Unable to cancel appointment."
+            );
+
+        }
+
+    }
+
+    catch (error) {
+
+        console.error(error);
+
+        alert(
+            "Server error while cancelling appointment."
+        );
+
+    }
+
+}
+
+</script>
+
+</body>
+</html>

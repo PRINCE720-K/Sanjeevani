@@ -1,0 +1,576 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | Verify User</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            margin: 0;
+        }
+
+        .content {
+            margin-left: 260px;
+            padding: 30px;
+        }
+
+        .card {
+            border-radius: 15px;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, .08);
+            border: none;
+        }
+
+        .profile {
+            width: 180px;
+            height: 180px;
+            border-radius: 15px;
+            object-fit: cover;
+            background: #eee;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background: #6f42c1;
+            color: white;
+            position: fixed;
+            width: 240px;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 5px;
+        }
+
+        .sidebar a:hover {
+            background: white;
+            color: #6f42c1;
+        }
+
+        .doc {
+            width: 100%;
+            max-height: 400px;
+            object-fit: contain;
+            border-radius: 10px;
+            border: 1px solid #ddd;
+        }
+
+        .info {
+            font-size: 16px;
+            overflow-wrap: anywhere;
+        }
+
+        .role-badge {
+            font-size: 14px;
+            padding: 8px 15px;
+        }
+
+        .section-title {
+            font-weight: 600;
+        }
+
+        .section-heading {
+            border-bottom: 2px solid #6f42c1;
+            padding-bottom: 8px;
+        }
+
+        .verification-actions .btn {
+            min-width: 150px;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0;
+                padding: 15px;
+            }
+
+            .sidebar {
+                position: relative;
+                width: 100%;
+                height: auto;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "admin_sidebar.html" %}
+
+    <main class="content">
+
+        {% block content %}
+        {% endblock %}
+
+        <!-- USER PROFILE AND DETAILS -->
+        <div class="row g-4">
+
+            <!-- LEFT PROFILE -->
+            <div class="col-lg-4">
+                <div class="card p-4 text-center">
+
+                    {% if user.profile_photo %}
+                        <img
+                            class="profile mx-auto"
+                            src="{{ user.profile_photo }}"
+                            alt="Profile Photo">
+                    {% else %}
+                        <div class="profile mx-auto d-flex align-items-center justify-content-center">
+                            <span class="text-muted">No Photo</span>
+                        </div>
+                    {% endif %}
+
+                    <h3 class="mt-3">
+                        {{ user.full_name
+                           or user.hospital_name
+                           or user.blood_bank_name
+                           or "User" }}
+                    </h3>
+
+                    {% if user.role == "donor" %}
+                        <span class="badge bg-success role-badge">Donor</span>
+                    {% elif user.role == "hospital" %}
+                        <span class="badge bg-primary role-badge">Hospital</span>
+                    {% elif user.role == "blood_bank" %}
+                        <span class="badge bg-danger role-badge">Blood Bank</span>
+                    {% else %}
+                        <span class="badge bg-secondary role-badge">
+                            {{ user.role|default("user", true)|title }}
+                        </span>
+                    {% endif %}
+
+                    <div class="mt-3">
+                        {% if user.status == "active" or user.is_verified %}
+                            <span class="badge bg-success">Active / Verified</span>
+                        {% elif user.status == "rejected" %}
+                            <span class="badge bg-danger">Rejected</span>
+                        {% else %}
+                            <span class="badge bg-warning text-dark">
+                                Pending Verification
+                            </span>
+                        {% endif %}
+                    </div>
+
+                </div>
+            </div>
+
+            <!-- RIGHT USER INFORMATION -->
+            <div class="col-lg-8">
+                <div class="card p-4">
+
+                    <h4 class="section-title section-heading">User Details</h4>
+
+                    <div class="row mt-3">
+
+                        <div class="col-md-6">
+                            <p class="info">
+                                <b>Email</b><br>
+                                {{ user.email or "-" }}
+                            </p>
+
+                            <p class="info">
+                                <b>Phone</b><br>
+                                {{ user.phone or "-" }}
+                            </p>
+
+                            <p class="info">
+                                <b>Role</b><br>
+                                {{ user.role|default("user", true)|replace("_", " ")|title }}
+                            </p>
+                        </div>
+
+                        <div class="col-md-6">
+                            <p class="info">
+                                <b>Status</b><br>
+                                {{ user.status or "pending" }}
+                            </p>
+
+                            <p class="info">
+                                <b>Email Verification</b><br>
+                                {% if user.email_verified %}
+                                    <span class="text-success">✓ Verified</span>
+                                {% else %}
+                                    <span class="text-danger">✗ Not Verified</span>
+                                {% endif %}
+                            </p>
+
+                            <p class="info">
+                                <b>Phone Verification</b><br>
+                                {% if user.phone_verified %}
+                                    <span class="text-success">✓ Verified</span>
+                                {% else %}
+                                    <span class="text-danger">✗ Not Verified</span>
+                                {% endif %}
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <!-- DONOR INFORMATION -->
+                    {% if user.role == "donor" %}
+                        <hr>
+                        <h5 class="text-success">🩸 Donor Information</h5>
+                        <hr>
+
+                        <div class="row">
+
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Gender</b><br>
+                                    {{ user.gender or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Date of Birth</b><br>
+                                    {{ user.birth_date or user.dob or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Age</b><br>
+                                    {{ user.age or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Weight</b><br>
+                                    {% if user.weight %}
+                                        {{ user.weight }} kg
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Blood Group</b><br>
+                                    {{ user.blood_group or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Aadhaar</b><br>
+                                    {% if user.aadhaar_number %}
+                                        {% set aadhaar_clean = user.aadhaar_number|string|replace("-", "")|replace(" ", "") %}
+                                        {% if aadhaar_clean|length == 12 %}
+                                            XXXX-XXXX-{{ aadhaar_clean[-4:] }}
+                                        {% else %}
+                                            ****
+                                        {% endif %}
+                                    {% else %}
+                                        -
+                                    {% endif %}
+                                </p>
+
+                                <p class="info">
+                                    <b>Aadhaar Check</b><br>
+                                    {% if user.aadhaar_verified %}
+                                        <span class="text-success">
+                                            ✓ Demo step completed
+                                        </span>
+                                    {% else %}
+                                        <span class="text-danger">
+                                            ✗ Not checked
+                                        </span>
+                                    {% endif %}
+                                </p>
+
+                            
+                            </div>
+
+                        </div>
+
+                        <p class="info">
+                            <b>Address</b><br>
+                            {{ user.area ~ ", " ~ user.city ~","~ user.district ~ ", " ~ user.state ~ " " ~ user.pincode or "-" }}
+                        </p>
+
+                    {% endif %}
+
+                    <!-- HOSPITAL INFORMATION -->
+                    {% if user.role == "hospital" %}
+                        <hr>
+                        <h5 class="text-primary">🏥 Hospital Information</h5>
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Hospital Name</b><br>
+                                    {{ user.hospital_name or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>License / Registration Number</b><br>
+                                    {{ user.license_number or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Hospital Type</b><br>
+                                    {{ user.hospital_type or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Contact Person</b><br>
+                                    {{ user.contact_person or "-" }}
+                                </p>
+                            </div>
+
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Number of Beds</b><br>
+                                    {{ user.beds or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Hospital Phone</b><br>
+                                    {{ user.phone or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Hospital Email</b><br>
+                                    {{ user.email or "-" }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="info">
+                            <b>Hospital Address</b><br>
+                            {{ user.address or "-" }}
+                        </p>
+                    {% endif %}
+
+                    <!-- BLOOD BANK INFORMATION -->
+                    {% if user.role == "blood_bank" %}
+                        <hr>
+                        <h5 class="text-danger">🩸 Blood Bank Information</h5>
+                        <hr>
+
+                        <div class="row">
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Blood Bank Name</b><br>
+                                    {{ user.blood_bank_name or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>License / Registration Number</b><br>
+                                    {{ user.registration_number or "-" }}
+                                </p>
+
+                            </div>
+
+                            <div class="col-md-6">
+                                <p class="info">
+                                    <b>Email</b><br>
+                                    {{ user.email or "-" }}
+                                </p>
+
+                                <p class="info">
+                                    <b>Phone</b><br>
+                                    {{ user.phone or "-" }}
+                                </p>
+                            </div>
+                        </div>
+
+                        <p class="info">
+                            <b>Blood Bank Address</b><br>
+                            {{ user.address or "-" }}
+                        </p>
+                    {% endif %}
+
+                </div>
+            </div>
+
+        </div>
+
+        <!-- DOCUMENTS -->
+        <div class="card p-4 mt-4">
+
+            <h4 class="section-title section-heading">
+                Documents & Verification
+            </h4>
+
+            <div class="row mt-3">
+
+                {% if user.aadhaar_front %}
+                    <div class="col-md-4 mb-3">
+                        <h6>Aadhaar Front</h6>
+                        <a href="{{ user.aadhaar_front }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img
+                                src="{{ user.aadhaar_front }}"
+                                class="doc"
+                                alt="Aadhaar Front">
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if user.aadhaar_back %}
+                    <div class="col-md-4 mb-3">
+                        <h6>Aadhaar Back</h6>
+                        <a href="{{ user.aadhaar_back }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img
+                                src="{{ user.aadhaar_back }}"
+                                class="doc"
+                                alt="Aadhaar Back">
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if user.license_document %}
+                    <div class="col-md-4 mb-3">
+                        <h6>License Document</h6>
+                        <a href="{{ user.license_document }}"
+                           target="_blank"
+                           rel="noopener noreferrer">
+                            <img
+                                src="{{ user.license_document }}"
+                                class="doc"
+                                alt="License Document">
+                        </a>
+                    </div>
+                {% endif %}
+
+                {% if not user.aadhaar_front
+                      and not user.aadhaar_back
+                      and not user.license_document %}
+                    <div class="col-12">
+                        <p class="text-muted mb-0">
+                            No documents uploaded.
+                        </p>
+                    </div>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <!-- ADMIN VERIFICATION -->
+        <div class="card p-4 mt-4 mb-5">
+
+            <h4 class="section-title section-heading">
+                Admin Verification
+            </h4>
+
+            <div class="mt-3">
+
+                {% if user.status == "active" or user.is_verified %}
+
+                    <div class="alert alert-success mb-0">
+                        <strong>✓ Already Verified</strong><br>
+                        This {{ user.role|default("user", true)|replace("_", " ")|title }}
+                        account has already been approved.
+                    </div>
+
+                {% elif user.status == "rejected" %}
+
+                    <div class="alert alert-danger">
+                        <strong>✗ Registration Rejected</strong>
+
+                        {% if user.reject_reason %}
+                            <hr>
+                            <b>Reason:</b>
+                            <p class="mb-0">{{ user.reject_reason }}</p>
+                        {% endif %}
+                    </div>
+
+                    <p class="text-muted">
+                        If your backend supports re-review, you can add a separate
+                        action to reopen this registration.
+                    </p>
+
+                {% else %}
+
+                    {% if user.role == "donor" %}<p class="alert alert-info">Donor approval is not managed here. Medical eligibility is checked separately.</p>{% else %}
+                    <!-- ONE FORM ONLY: DO NOT NEST FORMS -->
+                    <form
+                        id="verificationForm"
+                        method="POST"
+                        action="{{ url_for('admin.approve_user', uid=user.uid) }}">
+
+                        <div class="mb-3">
+                            <label for="reason" class="form-label">
+                                Reject Reason
+                            </label>
+
+                            <textarea
+                                id="reason"
+                                class="form-control"
+                                name="reason"
+                                rows="3"
+                                maxlength="1000"
+                                placeholder="Required if rejecting; optional if approving"></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2 verification-actions">
+
+                            <button
+                                type="submit"
+                                formaction="{{ url_for('admin.approve_user', uid=user.uid) }}"
+                                class="btn btn-success"
+                                onclick="return confirm('Are you sure you want to approve this account?');">
+
+                                ✓ Approve
+                                {{ user.role|default("user", true)|replace("_", " ")|title }}
+
+                            </button>
+
+                            <button
+                                type="submit"
+                                formaction="{{ url_for('admin.reject_user', uid=user.uid) }}"
+                                class="btn btn-danger"
+                                onclick="return validateRejection();">
+
+                                ✗ Reject
+
+                            </button>
+
+                        </div>
+
+                    </form>
+                    {% endif %}
+
+                {% endif %}
+
+            </div>
+        </div>
+
+        {% block js %}
+        {% endblock %}
+
+    </main>
+
+    <script>
+        function validateRejection() {
+            const reason = document.getElementById("reason");
+
+            if (!reason || !reason.value.trim()) {
+                alert("Please enter a reason before rejecting this registration.");
+
+                if (reason) {
+                    reason.focus();
+                }
+
+                return false;
+            }
+
+            return confirm("Are you sure you want to reject this registration?");
+        }
+    </script>
+
+</body>
+</html>

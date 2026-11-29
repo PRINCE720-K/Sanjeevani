@@ -1,0 +1,451 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Blood Inventory | संजीवनी</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --green: #198754;
+      --bg: #f4f7f9;
+    }
+
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: #243247;
+      overflow-x: hidden;
+    }
+
+    .content {
+      margin-left: 250px;
+      padding: 30px;
+      min-height: 100vh;
+    }
+
+    .page-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 25px;
+    }
+
+    .card {
+      border: 0;
+      border-radius: 15px;
+      box-shadow: 0 5px 22px rgba(24, 39, 56, .07);
+    }
+
+    .card-header {
+      background: white;
+      border-bottom: 1px solid #edf0f3;
+      padding: 18px 20px;
+      font-weight: 700;
+      border-radius: 15px 15px 0 0 !important;
+    }
+
+    .table th {
+      color: #68768a;
+      font-size: .85rem;
+      white-space: nowrap;
+    }
+
+    .table td {
+      vertical-align: middle;
+    }
+
+    .stock-bar {
+      height: 7px;
+      min-width: 75px;
+      background: #e9edf1;
+      border-radius: 10px;
+      overflow: hidden;
+    }
+
+    .stock-bar span {
+      display: block;
+      height: 100%;
+      border-radius: 10px;
+    }
+
+    .stat-card {
+      padding: 20px;
+      height: 100%;
+    }
+
+    .stat-number {
+      font-size: 1.8rem;
+      font-weight: 700;
+    }
+
+    #toastArea {
+      position: fixed;
+      top: 15px;
+      right: 15px;
+      z-index: 2000;
+      width: min(360px, calc(100% - 30px));
+    }
+
+    @media (max-width: 991px) {
+      .content {
+        margin-left: 0;
+        padding: 18px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+{% include 'Dashboard/Blood_bank/Blood_Bank_Sidebar.html' %}
+
+<div id="toastArea" aria-live="polite"></div>
+
+<main class="content">
+
+  <!-- Page Header -->
+  <div class="page-header">
+    <div>
+      <h2 class="fw-bold mb-2">
+        <i class="bi bi-droplet-half text-success"></i>
+        Blood Inventory
+      </h2>
+      <p class="text-secondary mb-0">
+        View and manage your blood bank's available stock.
+      </p>
+    </div>
+
+    <div class="d-flex gap-2 flex-wrap">
+      <button type="button"
+              class="btn btn-outline-success"
+              id="refreshButton">
+        <i class="bi bi-arrow-clockwise"></i> Refresh
+      </button>
+
+      <a href="{{ url_for('blood_bank.blood_stock') }}"
+         class="btn btn-success">
+        <i class="bi bi-plus-circle"></i> Add Blood Stock
+      </a>
+    </div>
+  </div>
+
+  <!-- Flash Messages -->
+  {% with messages = get_flashed_messages(with_categories=true) %}
+    {% for category, message in messages %}
+      <div class="alert alert-{{ category }} alert-dismissible fade show"
+           role="alert">
+        {{ message }}
+        <button type="button"
+                class="btn-close"
+                data-bs-dismiss="alert"
+                aria-label="Close"></button>
+      </div>
+    {% endfor %}
+  {% endwith %}
+
+  <div id="pageError"
+       class="alert alert-danger d-none"
+       role="alert"></div>
+
+  <!-- Statistics -->
+  <div class="row g-3 mb-4">
+
+    <div class="col-6 col-xl-3">
+      <div class="card stat-card">
+        <div class="text-secondary">Total Units</div>
+        <div class="stat-number text-success" id="totalUnits">0</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="card stat-card">
+        <div class="text-secondary">Blood Groups</div>
+        <div class="stat-number text-primary" id="groupCount">0</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="card stat-card">
+        <div class="text-secondary">Low Stock Groups</div>
+        <div class="stat-number text-danger" id="lowStockCount">0</div>
+      </div>
+    </div>
+
+    <div class="col-6 col-xl-3">
+      <div class="card stat-card">
+        <div class="text-secondary">Medium Stock Groups</div>
+        <div class="stat-number text-warning" id="mediumStockCount">0</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Inventory Table -->
+  <section class="card">
+
+    <div class="card-header d-flex justify-content-between align-items-center flex-wrap gap-2">
+      <span>
+        <i class="bi bi-box-seam text-success me-2"></i>
+        Available Blood Stock
+      </span>
+
+      <input type="search"
+             id="searchInput"
+             class="form-control form-control-sm"
+             placeholder="Search blood group..."
+             style="max-width:220px"
+             aria-label="Search blood groups">
+    </div>
+
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+
+        <thead class="table-light">
+          <tr>
+            <th class="ps-4">Blood Group</th>
+            <th>Available Units</th>
+            <th style="min-width:110px">Stock Level</th>
+            <th>Status</th>
+          </tr>
+        </thead>
+
+        <tbody id="inventoryBody">
+          <tr>
+            <td colspan="4" class="text-center py-5">
+              <div class="spinner-border spinner-border-sm text-success"></div>
+              Loading inventory...
+            </td>
+          </tr>
+        </tbody>
+
+      </table>
+    </div>
+  </section>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+"use strict";
+
+const INVENTORY_API = "/blood-bank/inventory";
+const LOW_STOCK_LIMIT = 10;
+const MEDIUM_STOCK_LIMIT = 30;
+
+let inventoryData = [];
+let loading = false;
+
+function escapeHTML(value) {
+  return String(value ?? "").replace(/[&<>"']/g, char => ({
+    "&": "&amp;",
+    "<": "&lt;",
+    ">": "&gt;",
+    '"': "&quot;",
+    "'": "&#039;"
+  })[char]);
+}
+
+async function apiRequest(url) {
+  const response = await fetch(url, {
+    method: "GET",
+    credentials: "same-origin",
+    headers: {
+      "Accept": "application/json"
+    }
+  });
+
+  const data = await response.json().catch(() => ({}));
+
+  if (!response.ok || data.success === false) {
+    throw new Error(
+      data.message || `Request failed (${response.status})`
+    );
+  }
+
+  return data;
+}
+
+function getUnits(item) {
+  const units = Number(
+    item.units ?? item.available_units ?? item.quantity ?? 0
+  );
+
+  return Number.isFinite(units) && units >= 0 ? units : 0;
+}
+
+function getGroup(item) {
+  return String(
+    item.blood_group ?? item.bloodGroup ?? item.group ?? "Unknown"
+  );
+}
+
+function getStockStatus(units) {
+  if (units <= LOW_STOCK_LIMIT) {
+    return {
+      label: "Low Stock",
+      badge: "danger",
+      bar: "bg-danger"
+    };
+  }
+
+  if (units <= MEDIUM_STOCK_LIMIT) {
+    return {
+      label: "Medium",
+      badge: "warning",
+      bar: "bg-warning"
+    };
+  }
+
+  return {
+    label: "Available",
+    badge: "success",
+    bar: "bg-success"
+  };
+}
+
+function updateStats() {
+  const total = inventoryData.reduce(
+    (sum, item) => sum + getUnits(item), 0
+  );
+
+  const low = inventoryData.filter(
+    item => getUnits(item) <= LOW_STOCK_LIMIT
+  ).length;
+
+  const medium = inventoryData.filter(item => {
+    const units = getUnits(item);
+    return units > LOW_STOCK_LIMIT &&
+           units <= MEDIUM_STOCK_LIMIT;
+  }).length;
+
+  document.getElementById("totalUnits").textContent = total;
+  document.getElementById("groupCount").textContent = inventoryData.length;
+  document.getElementById("lowStockCount").textContent = low;
+  document.getElementById("mediumStockCount").textContent = medium;
+}
+
+function renderInventory() {
+  const body = document.getElementById("inventoryBody");
+  const search = document.getElementById("searchInput")
+    .value.trim().toLowerCase();
+
+  const filtered = inventoryData.filter(item =>
+    getGroup(item).toLowerCase().includes(search)
+  );
+
+  if (filtered.length === 0) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center py-5 text-secondary">
+          ${inventoryData.length
+            ? "No blood groups match your search."
+            : "No inventory records found."}
+        </td>
+      </tr>`;
+    return;
+  }
+
+  body.innerHTML = filtered.map(item => {
+    const group = getGroup(item);
+    const units = getUnits(item);
+    const status = getStockStatus(units);
+    const width = Math.max(0, Math.min(100, units / 2));
+
+    return `
+      <tr>
+        <td class="ps-4">
+          <span class="badge text-bg-danger fs-6">
+            ${escapeHTML(group)}
+          </span>
+        </td>
+
+        <td class="fw-semibold">${units}</td>
+
+        <td>
+          <div class="stock-bar">
+            <span class="${status.bar}"
+                  style="width:${width}%"></span>
+          </div>
+        </td>
+
+        <td>
+          <span class="badge text-bg-${status.badge}">
+            ${status.label}
+          </span>
+        </td>
+      </tr>`;
+  }).join("");
+}
+
+async function loadInventory() {
+  if (loading) return;
+
+  loading = true;
+
+  const body = document.getElementById("inventoryBody");
+  const errorBox = document.getElementById("pageError");
+  const refreshButton = document.getElementById("refreshButton");
+
+  refreshButton.disabled = true;
+  errorBox.classList.add("d-none");
+
+  body.innerHTML = `
+    <tr>
+      <td colspan="4" class="text-center py-5">
+        <div class="spinner-border spinner-border-sm text-success"></div>
+        Loading inventory...
+      </td>
+    </tr>`;
+
+  try {
+    const result = await apiRequest(INVENTORY_API);
+
+    const rows = Array.isArray(result)
+      ? result
+      : result.inventory ?? result.items ?? result.data ?? [];
+
+    if (!Array.isArray(rows)) {
+      throw new Error("Unexpected inventory response from server.");
+    }
+
+    inventoryData = rows;
+    updateStats();
+    renderInventory();
+
+  } catch (error) {
+    body.innerHTML = `
+      <tr>
+        <td colspan="4" class="text-center py-5 text-danger">
+          Unable to load inventory.
+        </td>
+      </tr>`;
+
+    errorBox.textContent =
+      `${error.message}. Check your Flask inventory route.`;
+
+    errorBox.classList.remove("d-none");
+
+  } finally {
+    loading = false;
+    refreshButton.disabled = false;
+  }
+}
+
+document.getElementById("refreshButton")
+  .addEventListener("click", loadInventory);
+
+document.getElementById("searchInput")
+  .addEventListener("input", renderInventory);
+
+document.addEventListener("DOMContentLoaded", loadInventory);
+</script>
+
+</body>
+</html>

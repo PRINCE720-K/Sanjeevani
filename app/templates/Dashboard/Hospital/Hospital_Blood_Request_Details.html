@@ -1,0 +1,525 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | Blood Request Details</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #dc3545;
+            color: white;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: white;
+            color: #dc3545;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+        }
+
+        .info-label {
+            font-size: 13px;
+            color: #6c757d;
+            margin-bottom: 5px;
+        }
+
+        .info-value {
+            font-size: 17px;
+            font-weight: 600;
+            overflow-wrap: anywhere;
+        }
+
+        .bank-card {
+            border-left: 5px solid #198754;
+        }
+
+        .bank-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 12px;
+            background: #e8f7ee;
+            color: #198754;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 25px;
+        }
+
+        .timer-box {
+            background: #fff8e1;
+            border: 1px solid #ffe082;
+            border-radius: 12px;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .timer-value {
+            font-size: 32px;
+            font-weight: 700;
+            color: #b26a00;
+            font-variant-numeric: tabular-nums;
+        }
+
+        .status-note {
+            font-size: 14px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar h3 {
+                font-size: 18px;
+            }
+
+            .sidebar a {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .sidebar i {
+                font-size: 20px;
+            }
+
+            .content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+
+            .timer-value {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "hospital_sidebar.html" %}
+
+<div class="content">
+
+    <!-- Heading -->
+    <div class="d-flex justify-content-between align-items-center mb-4 gap-3">
+
+        <div>
+            <h2>
+                <i class="bi bi-droplet-half text-danger"></i>
+                Blood Request
+            </h2>
+
+            <p class="text-muted mb-0">
+                Request ID: {{ blood_request.id }}
+            </p>
+        </div>
+
+        <a href="/hospital/dashboard"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <!-- Request Details -->
+    <div class="card mb-4">
+
+        <div class="card-header bg-danger text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-clipboard2-pulse"></i>
+                Request Details
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="row g-4">
+
+                <div class="col-md-6">
+                    <div class="info-label">Patient Name</div>
+                    <div class="info-value">
+                        {{ blood_request.patient_name or "Not Available" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Blood Group</div>
+                    <div class="info-value">
+                        <span class="badge bg-danger fs-6">
+                            {{ blood_request.blood_group or "N/A" }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Units Required</div>
+                    <div class="info-value">
+                        {{ blood_request.units or 0 }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Priority</div>
+                    <div class="info-value">
+                        {{ blood_request.priority or "Normal" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Hospital Address</div>
+                    <div class="info-value">
+                        {{ blood_request.hospital_address or "Not Available" }}
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Request Status</div>
+                    <div class="info-value">
+
+                        {% set status = blood_request.status or "pending" %}
+                        {% set assignment = blood_request.assignment_status or "" %}
+
+                        {% if status == "blood_bank_accepted" %}
+                            <span class="badge bg-success">
+                                Blood Bank Accepted
+                            </span>
+
+                        {% elif assignment == "assigned" %}
+                            <span class="badge bg-warning text-dark">
+                                Awaiting Blood Bank Response
+                            </span>
+
+                        {% elif assignment == "donor_search_pending" %}
+                            <span class="badge bg-info text-dark">
+                                Donor Search Pending
+                            </span>
+
+                        {% elif status == "completed" %}
+                            <span class="badge bg-success">
+                                Completed
+                            </span>
+
+                        {% elif status == "in_process" %}
+                            <span class="badge bg-primary">
+                                In Process
+                            </span>
+
+                        {% elif status == "accepted" %}
+                            <span class="badge bg-success">
+                                Donor Accepted
+                            </span>
+
+                        {% elif status == "notified" %}
+                            <span class="badge bg-info text-dark">
+                                Donor Notified
+                            </span>
+
+                        {% elif status == "searching" %}
+                            <span class="badge bg-primary">
+                                Searching Donor
+                            </span>
+
+                        {% else %}
+                            <span class="badge bg-secondary">
+                                {{ status | replace("_", " ") | title }}
+                            </span>
+                        {% endif %}
+
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="info-label">Created At</div>
+                    <div class="info-value">
+                        {{ blood_request.created_at or "Not Available" }}
+                    </div>
+                </div>
+
+                {% if blood_request.assigned_donor_name %}
+                <div class="col-md-6">
+                    <div class="info-label">Assigned Donor</div>
+                    <div class="info-value">
+                        {{ blood_request.assigned_donor_name }}
+                    </div>
+                </div>
+                {% endif %}
+
+                {% if blood_request.assigned_donor_phone %}
+                <div class="col-md-6">
+                    <div class="info-label">Donor Phone</div>
+                    <div class="info-value">
+                        {{ blood_request.assigned_donor_phone }}
+                    </div>
+                </div>
+                {% endif %}
+
+            </div>
+
+            <hr class="my-4">
+
+            <h5>Request Information</h5>
+
+            <p class="text-muted mb-0">
+                {{ blood_request.message
+                   or blood_request.notes
+                   or "No additional information available." }}
+            </p>
+
+        </div>
+    </div>
+
+    <!-- AI Selected Blood Bank -->
+    <div class="card bank-card mb-4">
+
+        <div class="card-header bg-success text-white">
+            <h5 class="mb-0">
+                <i class="bi bi-robot"></i>
+                AI Selected Blood Bank
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div id="bankDetails">
+
+                {% if selected_bank %}
+
+    <h5 class="mb-3">
+        <i class="bi bi-hospital text-success"></i>
+        {{ selected_bank.name }}
+    </h5>
+
+    <div class="row g-3">
+
+        <div class="col-md-6">
+            <div class="info-label">Address</div>
+            <div class="info-value">
+                {{ selected_bank.address or "Not Available" }}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="info-label">City</div>
+            <div class="info-value">
+                {{ selected_bank.city or "Not Available" }}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="info-label">Contact Number</div>
+            <div class="info-value">
+                {{ selected_bank.phone or "Not Available" }}
+            </div>
+        </div>
+
+        <div class="col-md-6">
+            <div class="info-label">Distance</div>
+            <div class="info-value">
+                {{ selected_bank.distance_km
+                   if selected_bank.distance_km is not none
+                   else "Not Available" }}
+                {% if selected_bank.distance_km is not none %}km{% endif %}
+            </div>
+        </div>
+
+    </div>
+
+{% else %}
+
+    <p class="text-muted mb-0">
+        No Blood Bank currently assigned.
+    </p>
+
+{% endif %}
+            </div>
+
+        </div>
+    </div>
+
+    <!-- Response Countdown -->
+    {% if blood_request.assigned_blood_bank_uid
+          and blood_request.assignment_status == "assigned" %}
+
+    <div class="card mb-4">
+
+        <div class="card-header bg-warning">
+            <h5 class="mb-0">
+                <i class="bi bi-clock-history"></i>
+                Blood Bank Response Timer
+            </h5>
+        </div>
+
+        <div class="card-body">
+
+            <div class="timer-box">
+
+                <div class="text-muted mb-2">
+                    Remaining time for Blood Bank response
+                </div>
+
+                <div class="timer-value" id="responseTimer">
+                    Loading...
+                </div>
+
+                <p class="status-note mt-2 mb-0" id="timerNote">
+                    The Blood Bank has up to 60 minutes to respond.
+                </p>
+
+            </div>
+
+        </div>
+    </div>
+
+    {% endif %}
+
+    <div class="d-flex gap-2 flex-wrap">
+
+        <button
+            type="button"
+            class="btn btn-outline-danger"
+            id="refreshStatusBtn"
+        >
+            <i class="bi bi-arrow-clockwise"></i>
+            Refresh Status
+        </button>
+
+    </div>
+
+</div>
+
+<script>
+
+    // Request data from Flask
+    const requestData = {
+    response_deadline: {{ blood_request.response_deadline | tojson }}
+};
+
+    const timerElement = document.getElementById("responseTimer");
+
+    function parseTimestamp(value) {
+
+        if (!value) return null;
+
+        if (typeof value === "object") {
+
+            if (typeof value.seconds === "number") {
+                return new Date(value.seconds * 1000);
+            }
+
+            if (typeof value._seconds === "number") {
+                return new Date(value._seconds * 1000);
+            }
+        }
+
+        const date = new Date(value);
+
+        return Number.isNaN(date.getTime()) ? null : date;
+    }
+
+    function updateCountdown() {
+
+        if (!timerElement) return;
+
+        // Use the actual server-saved deadline.
+        const deadline = parseTimestamp(
+            requestData.response_deadline
+        );
+
+        if (!deadline) {
+
+            timerElement.textContent = "Not Started";
+
+            document.getElementById("timerNote").textContent =
+                "Response deadline has not been configured yet.";
+
+            return;
+        }
+
+        const remaining = deadline.getTime() - Date.now();
+
+        if (remaining <= 0) {
+
+            timerElement.textContent = "00:00:00";
+
+            document.getElementById("timerNote").textContent =
+                "Response time expired. Waiting for server reassignment.";
+
+            return;
+        }
+
+        const hours = Math.floor(remaining / 3600000);
+
+        const minutes = Math.floor(
+            (remaining % 3600000) / 60000
+        );
+
+        const seconds = Math.floor(
+            (remaining % 60000) / 1000
+        );
+
+        timerElement.textContent =
+            String(hours).padStart(2, "0") + ":" +
+            String(minutes).padStart(2, "0") + ":" +
+            String(seconds).padStart(2, "0");
+    }
+
+    updateCountdown();
+
+    setInterval(updateCountdown, 1000);
+
+    // Reload to fetch the latest Firestore-backed status.
+    document.getElementById("refreshStatusBtn")
+        .addEventListener("click", function () {
+            window.location.reload();
+        });
+
+</script>
+
+</body>
+</html>

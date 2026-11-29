@@ -1,0 +1,1338 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Hospital Requests | संजीवनी</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            margin: 0;
+            overflow-x: hidden;
+            color: #243247;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 30px;
+            min-height: 100vh;
+        }
+
+        .page-heading {
+            color: #198754;
+            font-weight: 700;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .07);
+            overflow: hidden;
+        }
+
+        .filter-card {
+            overflow: visible;
+        }
+
+        .card-header {
+            padding: 16px 20px;
+            font-weight: 600;
+        }
+
+        .form-label {
+            font-weight: 600;
+            color: #495057;
+            font-size: 14px;
+        }
+
+        .form-control,
+        .form-select {
+            border-radius: 9px;
+            padding: 10px 12px;
+        }
+
+        .table th {
+            white-space: nowrap;
+            font-size: 14px;
+            color: #495057;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .blood-badge {
+            display: inline-block;
+            background: #e8f7ee;
+            color: #198754;
+            padding: 6px 10px;
+            border-radius: 8px;
+            font-weight: 700;
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            text-transform: capitalize;
+        }
+
+        .status-pending {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .status-accepted {
+            background: #d1e7dd;
+            color: #0f5132;
+        }
+
+        .status-rejected {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .status-completed {
+            background: #cff4fc;
+            color: #055160;
+        }
+
+        .action-buttons {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .action-buttons button {
+            white-space: nowrap;
+        }
+
+        .view-receipt-btn {
+            border-radius: 7px;
+            font-weight: 500;
+        }
+
+        .request-count {
+            background: #e8f7ee;
+            color: #198754;
+            padding: 7px 12px;
+            border-radius: 20px;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .priority-badge {
+            display: inline-block;
+            padding: 5px 9px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .priority-normal {
+            background: #e9ecef;
+            color: #495057;
+        }
+
+        .priority-urgent {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .priority-critical {
+            background: #f8d7da;
+            color: #842029;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 15px;
+            color: #6c757d;
+        }
+
+        #loadingState {
+            padding: 35px;
+            text-align: center;
+        }
+
+        #statusMessage {
+            font-weight: 500;
+        }
+
+        .refresh-indicator {
+            font-size: 12px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .content {
+                margin-left: 0;
+                padding: 18px 12px;
+            }
+
+            .page-heading {
+                font-size: 24px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'Dashboard/Blood_bank/Blood_Bank_Sidebar.html' %}
+
+    <main class="content">
+
+        <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+
+            <div>
+                <h2 class="page-heading">
+                    <i class="bi bi-hospital"></i>
+                    Hospital Requests
+                </h2>
+
+                <p class="text-muted mb-0">
+                    Review AI-assigned hospital blood requests and respond.
+                </p>
+            </div>
+
+            <div class="d-flex align-items-center gap-2">
+
+                <span class="request-count" id="requestCount">
+                    0 Requests
+                </span>
+
+                <button
+                    class="btn btn-outline-success"
+                    id="refreshBtn"
+                    type="button"
+                >
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Refresh
+                </button>
+
+            </div>
+        </div>
+
+        <div
+            id="statusMessage"
+            class="alert d-none mt-4"
+            role="alert"
+            aria-live="polite"
+        ></div>
+
+        <!-- FILTERS -->
+
+        <div class="card filter-card mt-4">
+
+            <div class="card-header bg-white">
+                <i class="bi bi-funnel text-success"></i>
+                Filter Requests
+            </div>
+
+            <div class="card-body">
+
+                <div class="row g-3 align-items-end">
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="fromDateFilter" class="form-label">
+                            From Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="fromDateFilter"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-lg-3 col-md-6">
+                        <label for="toDateFilter" class="form-label">
+                            To Date
+                        </label>
+
+                        <input
+                            type="date"
+                            id="toDateFilter"
+                            class="form-control"
+                        >
+                    </div>
+
+                    <div class="col-lg-4 col-md-6">
+                        <label for="statusFilter" class="form-label">
+                            Request Status
+                        </label>
+
+                        <select id="statusFilter" class="form-select">
+                            <option value="">All Statuses</option>
+                            <option value="pending">Pending</option>
+                            <option value="accepted">Accepted</option>
+                            <!-- <option value="rejected">Rejected</option> -->
+                            <option value="fulfilled">Fulfilled</option>
+                            <!-- <option value="completed">Completed</option> -->
+                        </select>
+                    </div>
+
+                    <div class="col-lg-2 col-md-6">
+                        <button
+                            type="button"
+                            id="clearFiltersBtn"
+                            class="btn btn-outline-secondary w-100"
+                        >
+                            <i class="bi bi-x-circle"></i>
+                            Clear
+                        </button>
+                    </div>
+
+                </div>
+
+                <div class="d-flex justify-content-between flex-wrap gap-2 mt-3">
+
+                    <small class="text-muted" id="filterInfo">
+                        Showing all requests
+                    </small>
+
+                    <small class="refresh-indicator" id="lastUpdated">
+                        Waiting for update...
+                    </small>
+
+                </div>
+
+            </div>
+        </div>
+
+        <!-- REQUEST TABLE -->
+
+        <div class="card mt-4">
+
+            <div class="card-header bg-success text-white">
+                <i class="bi bi-clipboard2-pulse"></i>
+                Hospital Blood Requests
+            </div>
+
+            <div class="card-body p-0">
+
+                <div id="loadingState">
+
+                    <div
+                        class="spinner-border text-success"
+                        role="status"
+                    ></div>
+
+                    <p class="text-muted mt-2 mb-0">
+                        Loading hospital requests...
+                    </p>
+
+                </div>
+
+                <div class="table-responsive">
+
+                    <table
+                        class="table table-hover mb-0 d-none"
+                        id="requestsTable"
+                    >
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Hospital Name</th>
+                                <th>Blood Group</th>
+                                <th>Units Requested</th>
+                                <th>Priority</th>
+                                <th>Date</th>
+                                <th>Status</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody id="requestTable"></tbody>
+
+                    </table>
+
+                </div>
+
+                <div id="emptyState" class="empty-state d-none">
+
+                    <i class="bi bi-inbox fs-1"></i>
+
+                    <h5 class="mt-3" id="emptyTitle">
+                        No hospital requests found
+                    </h5>
+
+                    <p class="mb-0" id="emptyDescription">
+                        New requests assigned to your Blood Bank
+                        will appear here.
+                    </p>
+
+                </div>
+
+            </div>
+        </div>
+
+    </main>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        "use strict";
+
+        // ==========================================
+        // FLASK URLS
+        // ==========================================
+
+        const REQUESTS_API_URL =
+            {{ url_for('blood_bank.api_hospital_requests') | tojson }};
+
+        const RESPONSE_URL_TEMPLATE =
+            {{ url_for(
+                'blood_bank.respond_to_hospital_request',
+                request_id='__REQUEST_ID__'
+            ) | tojson }};
+
+        // ==========================================
+        // DOM
+        // ==========================================
+
+        const requestTable =
+            document.getElementById("requestTable");
+
+        const requestsTable =
+            document.getElementById("requestsTable");
+
+        const loadingState =
+            document.getElementById("loadingState");
+
+        const emptyState =
+            document.getElementById("emptyState");
+
+        const emptyTitle =
+            document.getElementById("emptyTitle");
+
+        const emptyDescription =
+            document.getElementById("emptyDescription");
+
+        const statusMessage =
+            document.getElementById("statusMessage");
+
+        const refreshBtn =
+            document.getElementById("refreshBtn");
+
+        const requestCount =
+            document.getElementById("requestCount");
+
+        const fromDateFilter =
+            document.getElementById("fromDateFilter");
+
+        const toDateFilter =
+            document.getElementById("toDateFilter");
+
+        const statusFilter =
+            document.getElementById("statusFilter");
+
+        const clearFiltersBtn =
+            document.getElementById("clearFiltersBtn");
+
+        const filterInfo =
+            document.getElementById("filterInfo");
+
+        const lastUpdated =
+            document.getElementById("lastUpdated");
+
+        // ==========================================
+        // STATE
+        // ==========================================
+
+        let allRequests = [];
+        let isLoading = false;
+        let hasLoaded = false;
+
+        const processingRequests = new Set();
+
+        const AUTO_REFRESH_INTERVAL = 10000;
+
+        // ==========================================
+        // STATUS MESSAGES
+        // ==========================================
+
+        function showMessage(message, type = "info") {
+            statusMessage.className =
+                `alert alert-${type} mt-4`;
+
+            statusMessage.textContent = message;
+        }
+
+        function hideMessage() {
+            statusMessage.classList.add("d-none");
+        }
+
+        // ==========================================
+        // DATE HELPERS
+        // ==========================================
+
+        function parseRequestDate(value) {
+
+            if (!value) return null;
+
+            let date;
+
+            if (
+                typeof value === "object" &&
+                typeof value.seconds === "number"
+            ) {
+                date = new Date(value.seconds * 1000);
+
+            } else if (
+                typeof value === "object" &&
+                typeof value._seconds === "number"
+            ) {
+                date = new Date(value._seconds * 1000);
+
+            } else if (
+                typeof value === "object" &&
+                typeof value.toDate === "function"
+            ) {
+                date = value.toDate();
+
+            } else {
+                date = new Date(value);
+            }
+
+            return Number.isNaN(date.getTime())
+                ? null
+                : date;
+        }
+
+        function getRequestDate(item) {
+            return parseRequestDate(
+                item.created_at ||
+                item.requested_at ||
+                item.date
+            );
+        }
+
+        function getDate(value) {
+
+            const date = parseRequestDate(value);
+
+            if (!date) return "—";
+
+            return date.toLocaleDateString("en-IN", {
+                timeZone: "Asia/Kolkata",
+                day: "2-digit",
+                month: "short",
+                year: "numeric"
+            });
+        }
+
+        function getDateKey(date) {
+
+            if (!date) return null;
+
+            const parts = new Intl.DateTimeFormat(
+                "en-US",
+                {
+                    timeZone: "Asia/Kolkata",
+                    year: "numeric",
+                    month: "2-digit",
+                    day: "2-digit"
+                }
+            ).formatToParts(date);
+
+            const values = {};
+
+            parts.forEach(part => {
+                values[part.type] = part.value;
+            });
+
+            return `${values.year}-${values.month}-${values.day}`;
+        }
+
+        // ==========================================
+        // STATUS HELPERS
+        // ==========================================
+
+        function getFilterStatus(item) {
+
+            const status = String(
+                item.status || "pending"
+            ).trim().toLowerCase();
+
+            const assignmentStatus = String(
+                item.assignment_status || ""
+            ).trim().toLowerCase();
+
+            // Actual request status takes priority.
+            if (status === "fulfilled") {
+                return "fulfilled";
+            }
+
+            if (status === "completed") {
+                return "completed";
+            }
+
+            if (
+                status === "blood_bank_accepted" ||
+                assignmentStatus === "accepted"
+            ) {
+                return "accepted";
+            }
+
+            if (
+                status === "blood_bank_rejected" ||
+                assignmentStatus === "rejected"
+            ) {
+                return "rejected";
+            }
+
+            if (
+                status === "pending" ||
+                status === "blood_bank_pending" ||
+                status === "pending_blood_bank"
+            ) {
+                return "pending";
+            }
+
+            return status;
+        }
+
+        function getStatusLabel(status, assignmentStatus) {
+
+            if (
+                status === "pending" &&
+                assignmentStatus === "assigned"
+            ) {
+                return "Awaiting Response";
+            }
+
+            const labels = {
+                pending: "Pending",
+                blood_bank_pending: "Pending",
+                pending_blood_bank: "Pending",
+                blood_bank_accepted: "Accepted",
+                blood_bank_rejected: "Rejected",
+                fulfilled: "Fulfilled",
+                completed: "Completed"
+            };
+
+            if (labels[status]) {
+                return labels[status];
+            }
+
+            if (assignmentStatus === "accepted") {
+                return "Accepted";
+            }
+
+            if (assignmentStatus === "rejected") {
+                return "Rejected";
+            }
+
+            return String(status || "Pending")
+                .replaceAll("_", " ");
+        }
+
+        function getStatusClass(status, assignmentStatus) {
+
+            const normalized = getFilterStatus({
+                status,
+                assignment_status: assignmentStatus
+            });
+
+            if (normalized === "accepted") {
+                return "status-accepted";
+            }
+
+            if (normalized === "rejected") {
+                return "status-rejected";
+            }
+
+            if (
+                normalized === "fulfilled" ||
+                normalized === "completed"
+            ) {
+                return "status-completed";
+            }
+
+            return "status-pending";
+        }
+
+        function getPriorityClass(priority) {
+
+            const value = String(
+                priority || "Normal"
+            ).toLowerCase();
+
+            if (
+                value === "critical" ||
+                value === "emergency"
+            ) {
+                return "priority-critical";
+            }
+
+            if (value === "urgent") {
+                return "priority-urgent";
+            }
+
+            return "priority-normal";
+        }
+
+        // ==========================================
+        // TABLE CELL
+        // ==========================================
+
+        function addCell(row, value) {
+
+            const cell = document.createElement("td");
+
+            cell.textContent = value ?? "—";
+
+            row.appendChild(cell);
+
+            return cell;
+        }
+
+        // ==========================================
+        // FILTERS
+        // ==========================================
+
+        function applyFilters() {
+
+            const fromDate = fromDateFilter.value;
+            const toDate = toDateFilter.value;
+            const selectedStatus = statusFilter.value;
+
+            const filteredRequests = allRequests.filter(item => {
+
+                const requestDate = getDateKey(
+                    getRequestDate(item)
+                );
+
+                const requestStatus = getFilterStatus(item);
+
+                const matchesFromDate =
+                    !fromDate ||
+                    (
+                        requestDate !== null &&
+                        requestDate >= fromDate
+                    );
+
+                const matchesToDate =
+                    !toDate ||
+                    (
+                        requestDate !== null &&
+                        requestDate <= toDate
+                    );
+
+                const matchesStatus =
+                    !selectedStatus ||
+                    requestStatus === selectedStatus;
+
+                return (
+                    matchesFromDate &&
+                    matchesToDate &&
+                    matchesStatus
+                );
+            });
+
+            renderRequests(filteredRequests);
+
+            const filtersActive = Boolean(
+                fromDate ||
+                toDate ||
+                selectedStatus
+            );
+
+            filterInfo.textContent = filtersActive
+                ? `Showing ${filteredRequests.length} of ${allRequests.length} requests`
+                : `Showing all ${allRequests.length} requests`;
+        }
+
+        // ==========================================
+        // RENDER REQUESTS
+        // ==========================================
+
+        function renderRequests(requests) {
+
+            requestTable.replaceChildren();
+
+            requestCount.textContent =
+                `${requests.length} Request${requests.length === 1 ? "" : "s"}`;
+
+            if (!requests.length) {
+
+                requestsTable.classList.add("d-none");
+                emptyState.classList.remove("d-none");
+
+                const hasFilters = Boolean(
+                    fromDateFilter.value ||
+                    toDateFilter.value ||
+                    statusFilter.value
+                );
+
+                emptyTitle.textContent = hasFilters
+                    ? "No matching requests"
+                    : "No hospital requests found";
+
+                emptyDescription.textContent = hasFilters
+                    ? "Try changing the date range or request status."
+                    : "New requests assigned to your Blood Bank will appear here.";
+
+                return;
+            }
+
+            emptyState.classList.add("d-none");
+            requestsTable.classList.remove("d-none");
+
+            requests.forEach(item => {
+
+                const row = document.createElement("tr");
+
+                const requestId =
+                    item.id || item.request_id;
+
+                const status = String(
+                    item.status || "pending"
+                ).trim().toLowerCase();
+
+                const assignmentStatus = String(
+                    item.assignment_status || ""
+                ).trim().toLowerCase();
+
+                // Hospital
+                addCell(
+                    row,
+                    item.hospital_name ||
+                    item.hospital ||
+                    item.hospital_uid ||
+                    "Hospital"
+                );
+
+                // Blood group
+                const groupCell = document.createElement("td");
+                const groupBadge = document.createElement("span");
+
+                groupBadge.className = "blood-badge";
+                groupBadge.textContent =
+                    item.blood_group || "—";
+
+                groupCell.appendChild(groupBadge);
+                row.appendChild(groupCell);
+
+                // Units
+                addCell(
+                    row,
+                    item.units ??
+                    item.units_requested ??
+                    "—"
+                );
+
+                // Priority
+                const priorityCell = document.createElement("td");
+                const priorityBadge = document.createElement("span");
+
+                priorityBadge.className =
+                    `priority-badge ${getPriorityClass(item.priority)}`;
+
+                priorityBadge.textContent =
+                    item.priority || "Normal";
+
+                priorityCell.appendChild(priorityBadge);
+                row.appendChild(priorityCell);
+
+                // Date
+                addCell(
+                    row,
+                    getDate(
+                        item.created_at ||
+                        item.requested_at ||
+                        item.date
+                    )
+                );
+
+                // Status
+                const statusCell = document.createElement("td");
+                const statusBadge = document.createElement("span");
+
+                statusBadge.className =
+                    `status-badge ${getStatusClass(status, assignmentStatus)}`;
+
+                statusBadge.textContent =
+                    getStatusLabel(status, assignmentStatus);
+
+                statusCell.appendChild(statusBadge);
+                row.appendChild(statusCell);
+
+                // Actions
+                const actionCell = document.createElement("td");
+                const actions = document.createElement("div");
+
+                actions.className = "action-buttons";
+
+                const allowedStatuses = [
+                    "pending",
+                    "blood_bank_pending",
+                    "pending_blood_bank"
+                ];
+
+                const canRespond =
+                    allowedStatuses.includes(status) &&
+                    assignmentStatus === "assigned";
+
+                if (canRespond && requestId) {
+
+                    const acceptBtn =
+                        document.createElement("button");
+
+                    acceptBtn.type = "button";
+                    acceptBtn.className =
+                        "btn btn-success btn-sm";
+
+                    acceptBtn.innerHTML =
+                        '<i class="bi bi-check-circle"></i> Accept';
+
+                    const rejectBtn =
+                        document.createElement("button");
+
+                    rejectBtn.type = "button";
+                    rejectBtn.className =
+                        "btn btn-outline-danger btn-sm";
+
+                    rejectBtn.innerHTML =
+                        '<i class="bi bi-x-circle"></i> Reject';
+
+                    acceptBtn.addEventListener("click", () => {
+                        respondToRequest(
+                            requestId,
+                            "accept",
+                            [acceptBtn, rejectBtn]
+                        );
+                    });
+
+                    rejectBtn.addEventListener("click", () => {
+                        respondToRequest(
+                            requestId,
+                            "reject",
+                            [acceptBtn, rejectBtn]
+                        );
+                    });
+
+                    actions.append(acceptBtn, rejectBtn);
+
+                } else {
+
+                    const label =
+                        document.createElement("span");
+
+                    label.className = "text-muted small";
+
+                    const normalizedStatus =
+                        getFilterStatus(item);
+
+                    if (normalizedStatus === "accepted") {
+
+                        label.textContent = "Accepted";
+
+                    } else if (normalizedStatus === "rejected") {
+
+                        label.textContent = "Rejected";
+
+                    } else if (normalizedStatus === "completed") {
+
+                        label.textContent = "Completed";
+
+                    } else if (normalizedStatus === "fulfilled") {
+
+                        label.textContent = "Fulfilled";
+                        label.className = "badge bg-success";
+
+                        // =================================
+                        // VIEW RECEIPT
+                        // =================================
+
+                        const receiptUrl =
+                            item.receipt_url || null;
+
+                        console.log("संजीवनी RECEIPT DEBUG:", {
+                            requestId: requestId,
+                            status: item.status,
+                            normalizedStatus: normalizedStatus,
+                            receiptFilename: item.receipt_filename,
+                            receiptUrl: receiptUrl
+                        });
+
+                        const viewBtn =
+                            document.createElement("button");
+
+                        viewBtn.type = "button";
+
+                        viewBtn.className =
+                            "btn btn-outline-primary btn-sm view-receipt-btn";
+
+                        viewBtn.innerHTML =
+                            '<i class="bi bi-file-earmark-text me-1"></i> View Receipt';
+
+                        if (receiptUrl) {
+
+                            viewBtn.addEventListener("click", () => {
+
+                                window.open(
+                                    receiptUrl,
+                                    "_blank",
+                                    "noopener,noreferrer"
+                                );
+
+                            });
+
+                        } else {
+
+                            viewBtn.disabled = true;
+
+                            viewBtn.title =
+                                "Receipt not uploaded or URL missing";
+
+                        }
+
+                        actions.appendChild(viewBtn);
+
+                    } else {
+
+                        label.textContent =
+                            "No action available";
+                    }
+
+                    actions.prepend(label);
+                }
+
+                actionCell.appendChild(actions);
+                row.appendChild(actionCell);
+                requestTable.appendChild(row);
+
+            });
+        }
+
+        // ==========================================
+        // LOAD REQUESTS
+        // ==========================================
+
+        async function loadRequests(silent = false) {
+
+            if (isLoading) return;
+
+            isLoading = true;
+
+            if (!silent && !hasLoaded) {
+                loadingState.classList.remove("d-none");
+                requestsTable.classList.add("d-none");
+                emptyState.classList.add("d-none");
+            }
+
+            if (!silent) {
+                refreshBtn.disabled = true;
+            }
+
+            try {
+
+                const response = await fetch(
+                    REQUESTS_API_URL,
+                    {
+                        method: "GET",
+                        headers: {
+                            "Accept": "application/json"
+                        },
+                        credentials: "same-origin",
+                        cache: "no-store"
+                    }
+                );
+
+                if (!response.ok) {
+                    throw new Error(
+                        `Request failed (${response.status})`
+                    );
+                }
+
+                const data = await response.json();
+
+                if (data.success === false) {
+                    throw new Error(
+                        data.message ||
+                        "Unable to load hospital requests."
+                    );
+                }
+
+                const requests = Array.isArray(data.requests)
+                    ? data.requests
+                    : [];
+
+                console.log(
+                    "Sanajivani REQUESTS API:",
+                    requests
+                );
+
+                allRequests = requests;
+
+                applyFilters();
+
+                hasLoaded = true;
+
+                lastUpdated.textContent =
+                    "Last updated: " +
+                    new Date().toLocaleTimeString("en-IN", {
+                        hour: "2-digit",
+                        minute: "2-digit",
+                        second: "2-digit"
+                    });
+
+                if (statusMessage.dataset.source === "fetch") {
+                    hideMessage();
+                    delete statusMessage.dataset.source;
+                }
+
+            } catch (error) {
+
+                console.error(
+                    "Sanajivani REQUEST FETCH ERROR:",
+                    error
+                );
+
+                if (!silent) {
+
+                    showMessage(
+                        error.message ||
+                        "Unable to load hospital requests.",
+                        "danger"
+                    );
+
+                    statusMessage.dataset.source = "fetch";
+
+                } else {
+
+                    lastUpdated.textContent =
+                        "Auto-refresh failed. Retrying...";
+                }
+
+            } finally {
+
+                loadingState.classList.add("d-none");
+                refreshBtn.disabled = false;
+                isLoading = false;
+            }
+        }
+
+        // ==========================================
+        // ACCEPT / REJECT
+        // ==========================================
+
+        async function respondToRequest(
+            requestId,
+            action,
+            buttons
+        ) {
+
+            if (!requestId) {
+                showMessage(
+                    "Request ID is missing.",
+                    "danger"
+                );
+                return;
+            }
+
+            if (processingRequests.has(requestId)) {
+                return;
+            }
+
+            const actionLabel =
+                action === "accept" ? "accept" : "reject";
+
+            let confirmed;
+
+            if (typeof lifeLinkConfirm === "function") {
+                confirmed = await lifeLinkConfirm(
+                    `Are you sure you want to ${actionLabel} this blood request?`
+                );
+            } else {
+                confirmed = window.confirm(
+                    `Are you sure you want to ${actionLabel} this blood request?`
+                );
+            }
+
+            if (!confirmed) return;
+
+            processingRequests.add(requestId);
+
+            buttons.forEach(button => {
+                button.disabled = true;
+            });
+
+            const clickedButton =
+                action === "accept"
+                    ? buttons[0]
+                    : buttons[1];
+
+            const originalText =
+                clickedButton.innerHTML;
+
+            clickedButton.textContent = "Processing...";
+
+            try {
+
+                const responseUrl =
+                    RESPONSE_URL_TEMPLATE.replace(
+                        "__REQUEST_ID__",
+                        encodeURIComponent(requestId)
+                    );
+
+                const response = await fetch(
+                    responseUrl,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json",
+                            "Accept": "application/json"
+                        },
+                        credentials: "same-origin",
+                        body: JSON.stringify({
+                            action: action
+                        })
+                    }
+                );
+
+                const data = await response.json();
+
+                if (
+                    !response.ok ||
+                    data.success === false
+                ) {
+                    throw new Error(
+                        data.message ||
+                        "Unable to process request."
+                    );
+                }
+
+                showMessage(
+                    data.message ||
+                    `Request ${action} successful.`,
+                    action === "accept"
+                        ? "success"
+                        : "warning"
+                );
+
+                delete statusMessage.dataset.source;
+
+                await loadRequests(true);
+
+            } catch (error) {
+
+                showMessage(
+                    error.message ||
+                    "Something went wrong.",
+                    "danger"
+                );
+
+                delete statusMessage.dataset.source;
+
+            } finally {
+
+                processingRequests.delete(requestId);
+
+                clickedButton.innerHTML = originalText;
+
+                buttons.forEach(button => {
+                    button.disabled = false;
+                });
+            }
+        }
+
+        // ==========================================
+        // FILTER EVENTS
+        // ==========================================
+
+        fromDateFilter.addEventListener(
+            "change",
+            applyFilters
+        );
+
+        toDateFilter.addEventListener(
+            "change",
+            applyFilters
+        );
+
+        statusFilter.addEventListener(
+            "change",
+            applyFilters
+        );
+
+        clearFiltersBtn.addEventListener(
+            "click",
+            () => {
+                fromDateFilter.value = "";
+                toDateFilter.value = "";
+                statusFilter.value = "";
+
+                applyFilters();
+            }
+        );
+
+        // ==========================================
+        // REFRESH
+        // ==========================================
+
+        refreshBtn.addEventListener(
+            "click",
+            () => {
+                hideMessage();
+                delete statusMessage.dataset.source;
+                loadRequests();
+            }
+        );
+
+        // ==========================================
+        // AUTO REFRESH
+        // ==========================================
+
+        setInterval(() => {
+
+            if (
+                document.visibilityState === "visible" &&
+                !isLoading &&
+                processingRequests.size === 0
+            ) {
+                loadRequests(true);
+            }
+
+        }, AUTO_REFRESH_INTERVAL);
+
+        document.addEventListener(
+            "visibilitychange",
+            () => {
+
+                if (
+                    document.visibilityState === "visible" &&
+                    !isLoading &&
+                    processingRequests.size === 0
+                ) {
+                    loadRequests(true);
+                }
+            }
+        );
+
+        // ==========================================
+        // INITIAL LOAD
+        // ==========================================
+
+        loadRequests();
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+</body>
+</html>

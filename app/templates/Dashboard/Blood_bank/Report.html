@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Reports | संजीवनी</title>
+
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+  <style>
+    body {
+      background: #f4f6f9;
+      overflow-x: hidden;
+      margin: 0;
+    }
+
+    .content {
+      margin-left: 250px;
+      padding: 30px;
+    }
+
+    .page-title {
+      color: #198754;
+      font-weight: 700;
+    }
+
+    .card {
+      border: none;
+      border-radius: 15px;
+      box-shadow: 0 5px 15px rgba(0, 0, 0, .07);
+      overflow: hidden;
+    }
+
+    .summary-card {
+      padding: 22px;
+      height: 100%;
+    }
+
+    .summary-icon {
+      width: 48px;
+      height: 48px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 12px;
+      font-size: 23px;
+    }
+
+    .summary-value {
+      font-size: 28px;
+      font-weight: 700;
+      margin: 12px 0 4px;
+    }
+
+    .summary-label {
+      color: #6c757d;
+      font-size: 14px;
+    }
+
+    .chart-container {
+      position: relative;
+      height: 330px;
+    }
+
+    .card-header {
+      padding: 16px 20px;
+      font-weight: 600;
+    }
+
+    .filter-card {
+      padding: 18px;
+    }
+
+    #reportMessage {
+      font-weight: 500;
+    }
+
+    @media (max-width: 768px) {
+      .content {
+        margin-left: 0;
+        padding: 18px 12px;
+      }
+
+      .chart-container {
+        height: 280px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+{% include 'Dashboard/Blood_bank/Blood_Bank_Sidebar.html' %}
+
+<main class="content">
+
+  <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+    <div>
+      <h2 class="page-title">
+        <i class="bi bi-file-earmark-bar-graph"></i> Reports & Analytics
+      </h2>
+      <p class="text-muted mb-0">
+        Monitor blood availability and hospital request activity.
+      </p>
+    </div>
+
+    <button class="btn btn-success" id="refreshBtn" type="button">
+      <i class="bi bi-arrow-clockwise"></i> Refresh Reports
+    </button>
+  </div>
+
+  <div id="reportMessage" class="alert d-none mt-4" role="alert"></div>
+
+  <!-- Date filter -->
+  <div class="card mt-4">
+    <div class="card-body filter-card">
+      <div class="row align-items-end g-3">
+        <div class="col-md-4">
+          <label for="startDate" class="form-label">Start Date</label>
+          <input type="date" id="startDate" class="form-control">
+        </div>
+
+        <div class="col-md-4">
+          <label for="endDate" class="form-label">End Date</label>
+          <input type="date" id="endDate" class="form-control">
+        </div>
+
+        <div class="col-md-4 d-flex gap-2">
+          <button class="btn btn-success flex-grow-1" id="applyFilterBtn" type="button">
+            <i class="bi bi-funnel"></i> Apply Filter
+          </button>
+          <button class="btn btn-outline-secondary" id="resetFilterBtn" type="button">
+            Reset
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Summary cards -->
+  <div class="row g-3 mt-2">
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card summary-card">
+        <div class="summary-icon bg-success-subtle text-success">
+          <i class="bi bi-droplet-half"></i>
+        </div>
+        <div class="summary-value" id="totalUnits">—</div>
+        <div class="summary-label">Total Units in Stock</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card summary-card">
+        <div class="summary-icon bg-primary-subtle text-primary">
+          <i class="bi bi-clipboard2-pulse"></i>
+        </div>
+        <div class="summary-value" id="totalRequests">—</div>
+        <div class="summary-label">Hospital Requests in Period</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card summary-card">
+        <div class="summary-icon bg-warning-subtle text-warning">
+          <i class="bi bi-hourglass-split"></i>
+        </div>
+        <div class="summary-value" id="pendingRequests">—</div>
+        <div class="summary-label">Pending Requests</div>
+      </div>
+    </div>
+
+    <div class="col-sm-6 col-xl-3">
+      <div class="card summary-card">
+        <div class="summary-icon bg-danger-subtle text-danger">
+          <i class="bi bi-check2-circle"></i>
+        </div>
+        <div class="summary-value" id="fulfilledRequests">—</div>
+        <div class="summary-label">Fulfilled Requests in Period</div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- Inventory chart -->
+  <div class="card mt-4">
+    <div class="card-header bg-success text-white">
+      <i class="bi bi-bar-chart-fill"></i> Blood Stock Levels
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="bloodStockChart"></canvas>
+      </div>
+      <p class="text-muted small mb-0 mt-3">
+        Shows the current inventory recorded for this blood bank.
+      </p>
+    </div>
+  </div>
+
+  <!-- Requests trend -->
+  <div class="card mt-4">
+    <div class="card-header bg-primary text-white">
+      <i class="bi bi-graph-up"></i> Hospital Requests Trend
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="hospitalRequestsChart"></canvas>
+      </div>
+      <p class="text-muted small mb-0 mt-3">
+        Shows the number of requests created per day within the selected period.
+      </p>
+    </div>
+  </div>
+
+  <!-- Request status chart -->
+  <div class="card mt-4 mb-4">
+    <div class="card-header bg-dark text-white">
+      <i class="bi bi-pie-chart"></i> Request Status Breakdown
+    </div>
+    <div class="card-body">
+      <div class="chart-container">
+        <canvas id="requestStatusChart"></canvas>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+<script>
+  const messageBox = document.getElementById("reportMessage");
+  const refreshBtn = document.getElementById("refreshBtn");
+
+  let stockChart = null;
+  let trendChart = null;
+  let statusChart = null;
+  let cachedReportData = null;
+
+  function showMessage(message, type = "info") {
+    messageBox.className = `alert alert-${type} mt-4`;
+    messageBox.textContent = message;
+  }
+
+  function hideMessage() {
+    messageBox.classList.add("d-none");
+  }
+
+  function getDateValue(value) {
+    if (!value) return null;
+
+    let date;
+
+    if (typeof value === "object" && value.seconds != null) {
+      date = new Date(value.seconds * 1000);
+    } else if (typeof value === "object" && typeof value.toDate === "function") {
+      date = value.toDate();
+    } else {
+      date = new Date(value);
+    }
+
+    return Number.isNaN(date.getTime()) ? null : date;
+  }
+
+  function getRequestDate(request) {
+    return getDateValue(
+      request.created_at ||
+      request.requested_at ||
+      request.createdAt ||
+      request.date
+    );
+  }
+
+  function isInDateRange(request, start, end) {
+    const date = getRequestDate(request);
+
+    // Keep undated records visible rather than silently excluding them.
+    if (!date) return true;
+
+    if (start) {
+      const startDate = new Date(start + "T00:00:00");
+      if (date < startDate) return false;
+    }
+
+    if (end) {
+      const endDate = new Date(end + "T23:59:59.999");
+      if (date > endDate) return false;
+    }
+
+    return true;
+  }
+
+  function getUnits(item) {
+    const value = Number(item.units ?? item.quantity ?? item.stock ?? 0);
+    return Number.isFinite(value) && value > 0 ? value : 0;
+  }
+
+  function getBloodGroup(item) {
+    return String(item.blood_group || item.bloodGroup || "Unknown").toUpperCase();
+  }
+
+  function getStatus(request) {
+    return String(request.status || "pending").toLowerCase();
+  }
+
+  function createChart(canvasId, config, existingChart) {
+    const canvas = document.getElementById(canvasId);
+
+    if (existingChart) existingChart.destroy();
+
+    return new Chart(canvas, config);
+  }
+
+  function renderReports(data) {
+    const inventory = data.inventory || [];
+    const allRequests = data.requests || [];
+
+    const start = document.getElementById("startDate").value;
+    const end = document.getElementById("endDate").value;
+
+    if (start && end && start > end) {
+      showMessage("Start date cannot be later than the end date.", "warning");
+      return;
+    }
+
+    const requests = allRequests.filter(request =>
+      isInDateRange(request, start, end)
+    );
+
+    const totalUnits = inventory.reduce((sum, item) => sum + getUnits(item), 0);
+    const pending = requests.filter(r => getStatus(r) === "pending").length;
+    const fulfilled = requests.filter(r => getStatus(r) === "fulfilled").length;
+
+    document.getElementById("totalUnits").textContent = totalUnits.toLocaleString();
+    document.getElementById("totalRequests").textContent = requests.length.toLocaleString();
+    document.getElementById("pendingRequests").textContent = pending.toLocaleString();
+    document.getElementById("fulfilledRequests").textContent = fulfilled.toLocaleString();
+
+    // Aggregate inventory by blood group.
+    const stockByGroup = {};
+    inventory.forEach(item => {
+      const group = getBloodGroup(item);
+      stockByGroup[group] = (stockByGroup[group] || 0) + getUnits(item);
+    });
+
+    const stockLabels = Object.keys(stockByGroup).sort();
+    const stockValues = stockLabels.map(group => stockByGroup[group]);
+
+    stockChart = createChart("bloodStockChart", {
+      type: "bar",
+      data: {
+        labels: stockLabels.length ? stockLabels : ["No inventory data"],
+        datasets: [{
+          label: "Units Available",
+          data: stockValues.length ? stockValues : [0],
+          backgroundColor: "#198754",
+          borderRadius: 6
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        },
+        plugins: {
+          legend: { display: false }
+        }
+      }
+    }, stockChart);
+
+    // Group requests by calendar day.
+    const trendByDay = {};
+
+    requests.forEach(request => {
+      const date = getRequestDate(request);
+      if (!date) return;
+
+      const key = [
+        date.getFullYear(),
+        String(date.getMonth() + 1).padStart(2, "0"),
+        String(date.getDate()).padStart(2, "0")
+      ].join("-");
+
+      trendByDay[key] = (trendByDay[key] || 0) + 1;
+    });
+
+    const trendLabels = Object.keys(trendByDay).sort();
+    const trendValues = trendLabels.map(day => trendByDay[day]);
+
+    trendChart = createChart("hospitalRequestsChart", {
+      type: "line",
+      data: {
+        labels: trendLabels.length ? trendLabels : ["No dated requests"],
+        datasets: [{
+          label: "Hospital Requests",
+          data: trendValues.length ? trendValues : [0],
+          borderColor: "#0d6efd",
+          backgroundColor: "rgba(13, 110, 253, 0.15)",
+          fill: true,
+          tension: 0.3,
+          pointRadius: 4
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        scales: {
+          y: {
+            beginAtZero: true,
+            ticks: { precision: 0 }
+          }
+        }
+      }
+    }, trendChart);
+
+    // Status breakdown.
+    const statusCounts = {};
+
+    requests.forEach(request => {
+      const status = getStatus(request);
+      statusCounts[status] = (statusCounts[status] || 0) + 1;
+    });
+
+    const statusLabels = Object.keys(statusCounts);
+    const statusValues = statusLabels.map(status => statusCounts[status]);
+
+    statusChart = createChart("requestStatusChart", {
+      type: "doughnut",
+      data: {
+        labels: statusLabels.length ? statusLabels : ["No requests"],
+        datasets: [{
+          label: "Requests",
+          data: statusValues.length ? statusValues : [1],
+          backgroundColor: [
+            "#ffc107",
+            "#198754",
+            "#dc3545",
+            "#0d6efd",
+            "#6f42c1",
+            "#20c997"
+          ]
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: {
+          legend: { position: "bottom" }
+        }
+      }
+    }, statusChart);
+  }
+
+  async function loadReports() {
+    hideMessage();
+    refreshBtn.disabled = true;
+    refreshBtn.innerHTML = '<span class="spinner-border spinner-border-sm"></span> Loading...';
+
+    try {
+      /*
+        Expected endpoint:
+        GET /blood-bank/reports-data
+
+        Expected JSON:
+        {
+          "success": true,
+          "inventory": [
+            {"blood_group": "O+", "units": 10}
+          ],
+          "requests": [
+            {
+              "id": "request-id",
+              "status": "pending",
+              "created_at": "2026-10-20T10:00:00"
+            }
+          ]
+        }
+      */
+      const response = await fetch("/blood-bank/reports-data", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        credentials: "same-origin"
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || data.success === false) {
+        throw new Error(data.message || data.error || "Failed to load report data.");
+      }
+
+      if (!Array.isArray(data.inventory) || !Array.isArray(data.requests)) {
+        throw new Error("The reports API must return inventory and requests arrays.");
+      }
+
+      cachedReportData = data;
+      renderReports(cachedReportData);
+    } catch (error) {
+      showMessage(
+        error.message || "Unable to load reports. Please check your backend API.",
+        "danger"
+      );
+    } finally {
+      refreshBtn.disabled = false;
+      refreshBtn.innerHTML = '<i class="bi bi-arrow-clockwise"></i> Refresh Reports';
+    }
+  }
+
+  document.getElementById("applyFilterBtn").addEventListener("click", () => {
+    if (cachedReportData) renderReports(cachedReportData);
+  });
+
+  document.getElementById("resetFilterBtn").addEventListener("click", () => {
+    document.getElementById("startDate").value = "";
+    document.getElementById("endDate").value = "";
+    hideMessage();
+
+    if (cachedReportData) renderReports(cachedReportData);
+  });
+
+  refreshBtn.addEventListener("click", loadReports);
+
+  loadReports();
+</script>
+
+</body>
+</html>

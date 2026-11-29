@@ -1,0 +1,997 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+
+    <title>संजीवनी | Blood Bank Dashboard</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --green: #198754;
+            --bg: #f4f7f9;
+        }
+
+        body {
+            background: var(--bg);
+            color: #243247;
+            overflow-x: hidden;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 28px;
+            min-height: 100vh;
+        }
+
+        .card {
+            border: 0;
+            border-radius: 16px;
+            box-shadow: 0 5px 22px rgba(24, 39, 56, .07);
+        }
+
+        .stat-card {
+            overflow: hidden;
+        }
+
+        .stat-icon {
+            width: 48px;
+            height: 48px;
+            border-radius: 14px;
+            display: grid;
+            place-items: center;
+            font-size: 23px;
+            background: rgba(255, 255, 255, .22);
+        }
+
+        .section-head {
+            background: #fff;
+            border-bottom: 1px solid #edf0f3;
+            border-radius: 16px 16px 0 0;
+            padding: 17px 20px;
+            font-weight: 700;
+        }
+
+        .table th {
+            font-size: .83rem;
+            color: #68768a;
+            white-space: nowrap;
+        }
+
+        .table td {
+            vertical-align: middle;
+        }
+
+        .table-responsive {
+            border-radius: 0 0 16px 16px;
+        }
+
+        .action-btn {
+            border-radius: 9px;
+        }
+
+        .stock-bar {
+            height: 6px;
+            background: #e9edf1;
+            border-radius: 10px;
+            overflow: hidden;
+            min-width: 65px;
+        }
+
+        .stock-bar span {
+            display: block;
+            height: 100%;
+            border-radius: 10px;
+        }
+
+        .notification-item {
+            border-left: 4px solid #198754;
+            background: #f8fafb;
+            border-radius: 8px;
+            padding: 12px;
+            margin-bottom: 10px;
+        }
+
+        .request-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+
+        .request-actions .btn {
+            min-width: 75px;
+        }
+
+        .request-actions .btn:disabled {
+            cursor: not-allowed;
+            opacity: .65;
+        }
+
+        @media (max-width: 991px) {
+
+        
+            .content {
+                margin-left: 0;
+                padding: 18px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include 'Dashboard/Blood_bank/Blood_Bank_Sidebar.html' %}
+
+    <main class="content">
+
+        <!-- HEADER -->
+
+        <div class="d-flex flex-wrap justify-content-between
+                    align-items-center gap-3 mb-4">
+
+            <div>
+                <h2 class="fw-bold mb-1">
+                    Welcome, {{ name|default('Blood Bank', true) }}
+                </h2>
+
+                <p class="text-secondary mb-0">
+                    Blood Bank Management Dashboard
+                </p>
+            </div>
+
+            <div class="d-flex flex-wrap gap-2">
+
+                <a href="{{ url_for('blood_bank.dashboard') }}"
+                   class="btn btn-outline-success">
+
+                    <i class="bi bi-arrow-clockwise"></i>
+                    Refresh
+                </a>
+
+                <a href="{{ url_for('blood_bank.blood_stock') }}"
+                   class="btn btn-success">
+
+                    <i class="bi bi-plus-circle"></i>
+                    Add Blood Stock
+                </a>
+
+            </div>
+        </div>
+
+        <!-- FLASH MESSAGES -->
+
+        {% with messages = get_flashed_messages(with_categories=true) %}
+
+            {% for category, message in messages %}
+
+                <div class="alert alert-{{ category }}
+                            alert-dismissible fade show"
+                     role="alert">
+
+                    {{ message }}
+
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close">
+                    </button>
+
+                </div>
+
+            {% endfor %}
+
+        {% endwith %}
+
+        <!-- DASHBOARD STATISTICS -->
+
+        {% set stats = namespace(
+            units=0,
+            low=0,
+            pending=0,
+            hospitals=[]
+        ) %}
+
+        {% for item in inventory|default([]) %}
+
+            {% set units = item.units|default(0)|int %}
+
+            {% set stats.units = stats.units + units %}
+
+            {% if units <= 10 %}
+                {% set stats.low = stats.low + 1 %}
+            {% endif %}
+
+        {% endfor %}
+
+        {% for item in requests|default([]) %}
+
+            {% set status = item.status|default('pending')|lower %}
+
+            {% if (
+                item.assigned_blood_bank_uid == session.get('uid')
+                and item.assignment_status == 'assigned'
+                and item.blood_bank_response == 'pending'
+            ) %}
+
+                {% set stats.pending = stats.pending + 1 %}
+
+            {% endif %}
+
+            {% if item.hospital_uid
+                  and item.hospital_uid not in stats.hospitals %}
+
+                {% set stats.hospitals =
+                    stats.hospitals + [item.hospital_uid] %}
+
+            {% endif %}
+
+        {% endfor %}
+
+        <!-- STAT CARDS -->
+
+        <div class="row g-3 mb-4">
+
+            <!-- TOTAL UNITS -->
+
+            <div class="col-6 col-xl-3">
+
+                <div class="card stat-card bg-success text-white h-100">
+
+                    <div class="card-body d-flex
+                                justify-content-between align-items-center">
+
+                        <div>
+                            <p class="mb-1">Total Blood Units</p>
+
+                            <h2 class="fw-bold mb-0">
+                                {{ stats.units }}
+                            </h2>
+                        </div>
+
+                        <div class="stat-icon">
+                            <i class="bi bi-droplet-fill"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- PENDING REQUESTS -->
+
+            <div class="col-6 col-xl-3">
+
+                <div class="card stat-card bg-primary text-white h-100">
+
+                    <div class="card-body d-flex
+                                justify-content-between align-items-center">
+
+                        <div>
+                            <p class="mb-1">Pending Requests</p>
+
+                            <h2 class="fw-bold mb-0">
+                                {{ stats.pending }}
+                            </h2>
+                        </div>
+
+                        <div class="stat-icon">
+                            <i class="bi bi-clipboard2-pulse"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- LOW STOCK -->
+
+            <div class="col-6 col-xl-3">
+
+                <div class="card stat-card bg-danger text-white h-100">
+
+                    <div class="card-body d-flex
+                                justify-content-between align-items-center">
+
+                        <div>
+                            <p class="mb-1">Low Stock Groups</p>
+
+                            <h2 class="fw-bold mb-0">
+                                {{ stats.low }}
+                            </h2>
+                        </div>
+
+                        <div class="stat-icon">
+                            <i class="bi bi-exclamation-triangle"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+            <!-- HOSPITALS -->
+
+            <div class="col-6 col-xl-3">
+
+                <div class="card stat-card bg-warning h-100">
+
+                    <div class="card-body d-flex
+                                justify-content-between align-items-center">
+
+                        <div>
+                            <p class="mb-1">Hospitals in Requests</p>
+
+                            <h2 class="fw-bold mb-0">
+                                {{ stats.hospitals|length }}
+                            </h2>
+                        </div>
+
+                        <div class="stat-icon">
+                            <i class="bi bi-hospital"></i>
+                        </div>
+
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+        <!-- BLOOD INVENTORY -->
+
+        <section class="card mb-4">
+
+            <div class="section-head d-flex
+                        justify-content-between align-items-center">
+
+                <span>
+                    <i class="bi bi-droplet me-2 text-success"></i>
+                    Blood Inventory
+                </span>
+
+                <span class="badge text-bg-light">
+                    {{ inventory|default([])|length }} records
+                </span>
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Blood Group</th>
+                            <th>Available Units</th>
+                            <th>Stock Level</th>
+                            <th>Status</th>
+                            <th>Action</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in inventory|default([]) %}
+
+                            {% set units = item.units|default(0)|int %}
+
+                            {% if units <= 10 %}
+
+                                {% set stock_status = 'Low Stock' %}
+                                {% set badge = 'danger' %}
+                                {% set bar = 'bg-danger' %}
+
+                            {% elif units <= 30 %}
+
+                                {% set stock_status = 'Medium' %}
+                                {% set badge = 'warning' %}
+                                {% set bar = 'bg-warning' %}
+
+                            {% else %}
+
+                                {% set stock_status = 'Available' %}
+                                {% set badge = 'success' %}
+                                {% set bar = 'bg-success' %}
+
+                            {% endif %}
+
+                            {% set bar_width = [units, 100]|min %}
+
+                            <tr>
+
+                                <td>
+                                    <span class="badge text-bg-danger fs-6">
+                                        {{ item.blood_group|default('Unknown') }}
+                                    </span>
+                                </td>
+
+                                <td class="fw-semibold">
+                                    {{ units }}
+                                </td>
+
+                                <td>
+                                    <div class="stock-bar">
+
+                                        <span class="{{ bar }}"
+                                              style="width: {{ bar_width }}%">
+                                        </span>
+
+                                    </div>
+                                </td>
+
+                                <td>
+                                    <span class="badge text-bg-{{ badge }}">
+                                        {{ stock_status }}
+                                    </span>
+                                </td>
+
+                                <td>
+                                    <a class="btn btn-sm btn-outline-success action-btn"
+                                       href="{{ url_for('blood_bank.blood_stock') }}">
+
+                                        Manage Stock
+                                    </a>
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+                                <td colspan="5"
+                                    class="text-center py-4 text-secondary">
+
+                                    No inventory records yet.
+                                    Add blood stock to begin.
+
+                                </td>
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+            </div>
+
+        </section>
+
+        <!-- HOSPITAL BLOOD REQUESTS -->
+
+        <section class="card mb-4">
+
+            <div class="section-head">
+
+                <i class="bi bi-hospital me-2 text-success"></i>
+                Hospital Blood Requests
+
+            </div>
+
+            <div class="table-responsive">
+
+                <table class="table table-hover mb-0">
+
+                    <thead class="table-light">
+
+                        <tr>
+                            <th>Hospital</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+
+                    </thead>
+
+                    <tbody>
+
+                        {% for item in requests|default([]) %}
+
+                            {% set status =
+                                item.status|default('pending')|lower %}
+
+                            {% set is_assigned = (
+                                item.assigned_blood_bank_uid == session.get('uid')
+                                and item.assignment_status == 'assigned'
+                                and item.blood_bank_response == 'pending'
+                                and status in [
+                                    'pending',
+                                    'blood_bank_pending',
+                                    'pending_blood_bank'
+                                ]
+                            ) %}
+
+                            {% if is_assigned %}
+
+                                {% set badge = 'warning' %}
+
+                            {% elif status in [
+                                'blood_bank_accepted',
+                                'accepted',
+                                'approved',
+                                'fulfilled',
+                                'completed',
+                                'issued'
+                            ] %}
+
+                                {% set badge = 'success' %}
+
+                            {% elif status in [
+                                'blood_bank_rejected',
+                                'rejected',
+                                'declined',
+                                'cancelled',
+                                'unfulfilled'
+                            ] %}
+
+                                {% set badge = 'danger' %}
+
+                            {% else %}
+
+                                {% set badge = 'secondary' %}
+
+                            {% endif %}
+
+                            <tr>
+
+                                <!-- HOSPITAL NAME -->
+
+                                <td class="fw-semibold">
+
+                                    {{ item.hospital_name
+                                       |default('Hospital', true) }}
+
+                                </td>
+
+                                <!-- BLOOD GROUP -->
+
+                                <td>
+
+                                    <span class="badge text-bg-danger">
+
+                                        {{ item.blood_group
+                                           |default('—', true) }}
+
+                                    </span>
+
+                                </td>
+
+                                <!-- UNITS -->
+
+                                <td>
+                                    {{ item.units|default(0) }}
+                                </td>
+
+                                <!-- PRIORITY -->
+
+                                <td>
+                                    {{ item.priority|default(
+                                        'Normal', true
+                                    ) }}
+                                </td>
+
+                                <!-- STATUS -->
+
+                                <td>
+
+                                    <span class="badge text-bg-{{ badge }}">
+
+                                        {{ status|replace('_', ' ')|title }}
+
+                                    </span>
+
+                                </td>
+
+                                <!-- ACTIONS -->
+
+                                <td>
+
+                                    <div class="request-actions">
+
+                                        {% if is_assigned %}
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-success response-btn"
+                                                data-request-id="{{ item.request_id or item.id }}"
+                                                data-action="accept">
+
+                                                <i class="bi bi-check-circle"></i>
+                                                Accept
+
+                                            </button>
+
+                                            <button
+                                                type="button"
+                                                class="btn btn-sm btn-outline-danger response-btn"
+                                                data-request-id="{{ item.request_id or item.id }}"
+                                                data-action="reject">
+
+                                                <i class="bi bi-x-circle"></i>
+                                                Reject
+
+                                            </button>
+
+                                        {% elif status == 'blood_bank_accepted' %}
+
+                                            <a class="btn btn-sm btn-primary"
+                                               href="{{ url_for('blood_bank.issue_blood') }}">
+
+                                                Issue Blood
+
+                                            </a>
+
+                                        {% else %}
+
+                                            <span class="text-secondary small">
+                                                Completed 
+                                            </span>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                </td>
+
+                            </tr>
+
+                        {% else %}
+
+                            <tr>
+
+                                <td colspan="6"
+                                    class="text-center py-4 text-secondary">
+
+                                    No hospital requests found.
+
+                                </td>
+
+                            </tr>
+
+                        {% endfor %}
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+        </section>
+
+        <!-- QUICK ACTIONS AND NOTIFICATIONS -->
+
+        <div class="row g-4">
+
+            <!-- QUICK ACTIONS -->
+
+            <div class="col-lg-5">
+
+                <section class="card h-100">
+
+                    <div class="section-head">
+                        Quick Actions
+                    </div>
+
+                    <div class="card-body d-grid gap-2">
+
+                        <a href="{{ url_for('blood_bank.blood_stock') }}"
+                           class="btn btn-success">
+
+                            <i class="bi bi-plus-circle me-2"></i>
+                            Add Blood Stock
+
+                        </a>
+
+                        <a href="{{ url_for('blood_bank.issue_blood') }}"
+                           class="btn btn-primary action-btn">
+
+                            <i class="bi bi-box-arrow-up me-2"></i>
+                            Issue Blood
+
+                        </a>
+
+                        <a href="{{ url_for('blood_bank.blood_inventory') }}"
+                           class="btn btn-outline-success action-btn">
+
+                            <i class="bi bi-arrow-repeat me-2"></i>
+                            View Inventory
+
+                        </a>
+
+                        <a href="{{ url_for('blood_bank.report') }}"
+                           class="btn btn-dark action-btn">
+
+                            <i class="bi bi-download me-2"></i>
+                            Reports
+
+                        </a>
+
+                    </div>
+
+                </section>
+
+            </div>
+
+            <!-- NOTIFICATIONS -->
+
+            <div class="col-lg-7">
+
+                <section class="card h-100">
+
+                    <div class="section-head d-flex
+                                justify-content-between align-items-center">
+
+                        <span>
+    <i class="bi bi-bell me-2 text-success"></i>
+    Notifications
+
+    {% if unread_count|default(0) > 0 %}
+        <span class="badge bg-danger ms-2">
+            {{ unread_count }}
+        </span>
+    {% endif %}
+</span>
+
+                    <a href="{{ url_for('blood_bank.dashboard') }}"
+   class="text-success text-decoration-none">
+    <i class="bi bi-arrow-clockwise"></i>
+    Refresh
+</a>
+
+                    </div>
+
+                    <div class="card-body">
+
+                        {% for item in notifications|default([]) %}
+
+                            <div class="notification-item">
+
+                                <div class="d-flex justify-content-between
+                                            align-items-start gap-2">
+
+                                    <div>
+
+                                        {{ item.message|default(
+                                            item.title|default(
+                                                'New notification'
+                                            )
+                                        ) }}
+
+                                        {% if item.created_at %}
+
+                                            <div class="small text-secondary mt-1">
+
+                                                {{ item.created_at }}
+
+                                            </div>
+
+                                        {% endif %}
+
+                                    </div>
+
+                                    {% if not item.is_read %}
+
+                                        <form method="POST"
+                                              action="{{ url_for(
+                                                  'blood_bank.mark_notification_read_form',
+                                                  notification_id=item.id
+                                              ) }}">
+
+                                            <button
+                                                class="btn btn-sm btn-outline-success"
+                                                type="submit">
+
+                                                Mark Read
+
+                                            </button>
+
+                                        </form>
+
+                                    {% else %}
+
+                                        <span class="badge text-bg-secondary">
+                                            Read
+                                        </span>
+
+                                    {% endif %}
+
+                                </div>
+
+                            </div>
+
+                        {% else %}
+
+                            <p class="text-secondary mb-0">
+                                No notifications found.
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                </section>
+
+            </div>
+
+        </div>
+
+    </main>
+
+    <!-- RESPONSE ENDPOINT GENERATED BY FLASK -->
+
+    <script>
+        const bloodBankResponseUrlTemplate = {{ url_for(
+            'blood_bank.respond_to_hospital_request',
+            request_id='__REQUEST_ID__'
+        )|tojson }};
+    </script>
+
+    <script>
+
+        // ==========================================
+        // BLOOD BANK ACCEPT / REJECT
+        // ==========================================
+
+        document.querySelectorAll(".response-btn").forEach(
+            function(button) {
+
+                button.addEventListener(
+                    "click",
+                    async function() {
+
+                        const requestId =
+                            this.dataset.requestId;
+
+                        const action =
+                            this.dataset.action;
+
+                        if (!requestId) {
+                            alert("Request ID is missing.");
+                            return;
+                        }
+
+                        
+const confirmMessage =
+    action === "accept"
+        ? "Are you sure you want to accept this hospital blood request?"
+        : "Are you sure you want to reject this hospital blood request?";
+
+const confirmed = await lifeLinkConfirm(confirmMessage);
+
+if (!confirmed) {
+    return;
+}
+    
+
+                        const actionContainer =
+                            this.closest(".request-actions");
+
+                        const buttons =
+                            actionContainer.querySelectorAll(
+                                ".response-btn"
+                            );
+
+                        buttons.forEach(function(btn) {
+                            btn.disabled = true;
+                        });
+
+                        const originalText =
+                            this.innerHTML;
+
+                        this.innerHTML =
+                            '<span class="spinner-border spinner-border-sm me-1"></span> Processing...';
+
+                        try {
+
+                            const endpoint =
+                                bloodBankResponseUrlTemplate.replace(
+                                    "__REQUEST_ID__",
+                                    encodeURIComponent(requestId)
+                                );
+
+                            const response = await fetch(
+                                endpoint,
+                                {
+                                    method: "POST",
+
+                                    headers: {
+                                        "Content-Type": "application/json"
+                                    },
+
+                                    credentials: "same-origin",
+
+                                    body: JSON.stringify({
+                                        action: action
+                                    })
+                                }
+                            );
+
+                            const contentType =
+                                response.headers.get(
+                                    "content-type"
+                                ) || "";
+
+                            let result = {};
+
+                            if (
+                                contentType.includes(
+                                    "application/json"
+                                )
+                            ) {
+                                result = await response.json();
+                            } else {
+                                throw new Error(
+                                    "Server returned a non-JSON response."
+                                );
+                            }
+
+                            if (
+                                response.ok
+                                && result.success
+                            ) {
+
+                                alert(
+                                    result.message ||
+                                    "Blood request updated successfully."
+                                );
+
+                                window.location.reload();
+
+                            } else {
+
+                                alert(
+                                    result.message ||
+                                    "Unable to update blood request."
+                                );
+
+                                buttons.forEach(function(btn) {
+                                    btn.disabled = false;
+                                });
+
+                            }
+
+                        } catch(error) {
+
+                            console.error(
+                                "BLOOD BANK RESPONSE ERROR:",
+                                error
+                            );
+
+                            alert(
+                                "Server error while processing request."
+                            );
+
+                            buttons.forEach(function(btn) {
+                                btn.disabled = false;
+                            });
+
+                        } finally {
+
+                            this.innerHTML = originalText;
+
+                        }
+
+                    }
+                );
+
+            }
+        );
+
+    </script>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="{{ url_for('static', filename='js/dashboard-live.js') }}"></script>
+
+<!-- Global LifeLink Popup System -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+</body>
+</html>

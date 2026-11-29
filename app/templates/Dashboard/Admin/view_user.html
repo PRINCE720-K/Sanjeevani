@@ -1,0 +1,340 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | View Profile</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            font-family: Arial, sans-serif;
+        }
+.sidebar{height:100vh;background:#6f42c1;color:white;position:fixed;width:240px;padding-top:20px;}
+.sidebar a{color:white;text-decoration:none;display:block;padding:14px;border-radius:8px;margin:5px;}
+.sidebar a:hover{background:white;color:#6f42c1;}
+        .content {
+            margin-left: 250px;
+            padding: 25px;
+        }
+
+        .profile-card {
+            border: none;
+            border-radius: 16px;
+            overflow: hidden;
+            box-shadow: 0 5px 20px rgba(0,0,0,.08);
+        }
+
+        .profile-header {
+            background: #6f42c1;
+            color: white;
+            padding: 28px;
+        }
+
+        .section-title {
+            font-weight: 700;
+            color: #6f42c1;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            margin: 25px 0 18px;
+        }
+
+        .detail-item {
+            background: #f8f9fc;
+            border: 1px solid #edf0f5;
+            border-radius: 10px;
+            padding: 15px;
+            height: 100%;
+            overflow-wrap: anywhere;
+        }
+
+        .detail-label {
+            color: #6c757d;
+            font-size: 13px;
+            margin-bottom: 6px;
+        }
+
+        .detail-value {
+            font-weight: 600;
+            margin-bottom: 0;
+            white-space: pre-wrap;
+        }
+
+        @media(max-width:768px) {
+            .content {
+                margin-left: 0;
+                padding: 16px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "admin_sidebar.html" %}
+
+<main class="content">
+
+    
+    {% set role = user.get('role', 'donor') %}
+    {% set status = user.get('status', 'pending')|lower %}
+
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3 mb-4">
+        <div>
+            <h2 class="fw-bold mb-1">Profile Details</h2>
+            <p class="text-muted mb-0">
+                 registered account information
+            </p>
+        </div>
+
+        <a href="{{ url_for('admin.manage_users') }}"
+           class="btn btn-secondary">
+            <i class="bi bi-arrow-left"></i>
+            Back
+        </a>
+    </div>
+
+    <div class="card profile-card">
+
+        <div class="profile-header">
+
+            <h3 class="mb-2">
+                {{ user.get('full_name')
+                   or user.get('hospital_name')
+                   or user.get('blood_bank_name')
+                   or user.get('organization_name')
+                   or user.get('name')
+                   or 'Registered User' }}
+            </h3>
+
+            <div class="d-flex gap-2 flex-wrap">
+
+                <span class="badge bg-light text-dark">
+                    {{ role|replace('_', ' ')|title }}
+                </span>
+
+                {% if status == 'rejected' %}
+                    <span class="badge bg-danger">Rejected</span>
+                {% elif status == 'active' %}
+                    <span class="badge bg-success">Active</span>
+                {% elif role != 'donor' and user.get('is_verified') %}
+                    <span class="badge bg-success">Verified</span>
+                {% else %}
+                    <span class="badge bg-warning text-dark">
+                        {{ 'Not Active' if role == 'donor' else 'Pending' }}
+                    </span>
+                {% endif %}
+
+            </div>
+        </div>
+
+        <div class="card-body p-4">
+
+            <!-- Basic Information -->
+            <h5 class="section-title">
+                <i class="bi bi-person-vcard"></i>
+                Basic Information
+            </h5>
+
+            {% set basic_fields = [
+                ('Full Name', 'full_name'),
+                ('Email', 'email'),
+                ('Phone', 'phone'),
+                ('Alternate Phone', 'alternate_phone'),
+                ('Gender', 'gender'),
+                ('Date of Birth', 'birth_date'),
+                ('Age', 'age'),
+                ('Role', 'role'),
+                ('Status', 'status')
+            ] %}
+
+            <div class="row g-3">
+                {% for label, key in basic_fields %}
+                    {% if user.get(key) is not none and user.get(key) != '' %}
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <div class="detail-label">{{ label }}</div>
+                            <p class="detail-value">{{ user.get(key) }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Donor Information -->
+            {% if role == 'donor' %}
+
+                <h5 class="section-title">
+                    <i class="bi bi-droplet-half"></i>
+                    Donor Information
+                </h5>
+
+                {% set donor_fields = [
+                    ('Blood Group', 'blood_group'),
+                    ('Weight (kg)', 'weight'),
+                    ('Availability', 'availability_status'),
+                    ('Medical Eligibility', 'medical_eligibility_status'),
+                    ('Last Donation', 'last_donation_date'),
+                    ('Next Eligible Date', 'next_eligible_date'),
+                    ('Aadhaar Check', 'aadhaar_verified')
+                ] %}
+
+                <div class="row g-3">
+                    {% for label, key in donor_fields %}
+                        {% if user.get(key) is not none and user.get(key) != '' %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">{{ label }}</div>
+                                <p class="detail-value">
+                                    {% if key == 'aadhaar_verified' %}
+                                        {{ 'Demo check completed' if user.get(key) else 'Not checked' }}
+                                    {% else %}
+                                        {{ user.get(key) }}
+                                    {% endif %}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+
+            <!-- Hospital Information -->
+            {% if role == 'hospital' %}
+
+                <h5 class="section-title">
+                    <i class="bi bi-hospital"></i>
+                    Hospital Information
+                </h5>
+
+                {% set hospital_fields = [
+                    ('Hospital Name', 'hospital_name'),
+                    ('License Number', 'license_number'),
+                    ('Hospital Type', 'hospital_type'),
+                    ('Contact Person', 'contact_person'),
+                    ('Emergency Contact', 'emergency_contact'),
+                    ('Verified', 'is_verified')
+                ] %}
+
+                <div class="row g-3">
+                    {% for label, key in hospital_fields %}
+                        {% if user.get(key) is not none and user.get(key) != '' %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">{{ label }}</div>
+                                <p class="detail-value">
+                                    {{ user.get(key) }}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+
+            <!-- Blood Bank Information -->
+            {% if role == 'blood_bank' %}
+
+                <h5 class="section-title">
+                    <i class="bi bi-building"></i>
+                    Blood Bank Information
+                </h5>
+
+                {% set bank_fields = [
+                    ('Blood Bank Name', 'blood_bank_name'),
+                    ('Organization', 'organization_name'),
+                    ('License Number', 'license_number'),
+                    ('Available Units', 'available_units'),
+                    ('Contact Person', 'contact_person'),
+                    ('Verified', 'is_verified')
+                ] %}
+
+                <div class="row g-3">
+                    {% for label, key in bank_fields %}
+                        {% if user.get(key) is not none and user.get(key) != '' %}
+                        <div class="col-md-6">
+                            <div class="detail-item">
+                                <div class="detail-label">{{ label }}</div>
+                                <p class="detail-value">
+                                    {{ user.get(key) }}
+                                </p>
+                            </div>
+                        </div>
+                        {% endif %}
+                    {% endfor %}
+                </div>
+
+            {% endif %}
+
+            <!-- Address Information -->
+            <h5 class="section-title">
+                <i class="bi bi-geo-alt"></i>
+                Address Information
+            </h5>
+
+            {% set address_fields = [
+                ('Address', 'address'),
+                ('Area', 'area'),
+                ('Landmark', 'landmark'),
+                ('City', 'city'),
+                ('District', 'district'),
+                ('State', 'state'),
+                ('Pincode', 'pincode'),
+                ('Country', 'country')
+            ] %}
+
+            <div class="row g-3">
+                {% for label, key in address_fields %}
+                    {% if user.get(key) is not none and user.get(key) != '' %}
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <div class="detail-label">{{ label }}</div>
+                            <p class="detail-value">{{ user.get(key) }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+            <!-- Other Information -->
+            <h5 class="section-title">
+                <i class="bi bi-info-circle"></i>
+                Other Information
+            </h5>
+
+            {% set other_fields = [
+                ('Registered At', 'created_at'),
+                ('Updated At', 'updated_at'),
+                ('Email Verified', 'email_verified'),
+                ('Phone Verified', 'phone_verified')
+            ] %}
+
+            <div class="row g-3">
+                {% for label, key in other_fields %}
+                    {% if user.get(key) is not none and user.get(key) != '' %}
+                    <div class="col-md-6">
+                        <div class="detail-item">
+                            <div class="detail-label">{{ label }}</div>
+                            <p class="detail-value">{{ user.get(key) }}</p>
+                        </div>
+                    </div>
+                    {% endif %}
+                {% endfor %}
+            </div>
+
+        </div>
+    </div>
+
+</main>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

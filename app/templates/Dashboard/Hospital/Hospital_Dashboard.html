@@ -1,0 +1,912 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<title>संजीवनी | Hospital Dashboard</title>
+
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+    rel="stylesheet">
+
+<link
+    href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+    rel="stylesheet">
+
+
+<style>
+
+body{
+    background:#f4f6f9;
+    font-family:Arial,sans-serif;
+}
+
+
+/* ================= SIDEBAR ================= */
+
+.sidebar{
+
+    position:fixed;
+
+    left:0;
+    top:0;
+
+    width:250px;
+
+    height:100vh;
+
+    background:#dc3545;
+
+    color:white;
+}
+
+.sidebar h3{
+
+    text-align:center;
+
+    padding:20px 0;
+
+}
+
+.sidebar a{
+
+    display:block;
+
+    color:white;
+
+    text-decoration:none;
+
+    padding:15px 20px;
+
+}
+
+.sidebar a:hover{
+
+    background:white;
+
+    color:#dc3545;
+
+}
+
+.sidebar a.active{
+
+    background:white;
+
+    color:#dc3545;
+
+}
+
+
+/* ================= CONTENT ================= */
+
+.content{
+
+    margin-left:250px;
+
+    padding:30px;
+
+}
+
+
+/* ================= CARD ================= */
+
+.card{
+
+    border:none;
+
+    border-radius:15px;
+
+    box-shadow:0 5px 15px rgba(0,0,0,.08);
+
+}
+
+
+.stat-card{
+
+    border-radius:15px;
+
+    color:white;
+
+}
+
+
+.stat-icon{
+
+    font-size:30px;
+
+}
+
+
+/* ================= TABLE ================= */
+
+.table{
+
+    margin-bottom:0;
+
+}
+
+
+/* ================= PROFILE ================= */
+
+.profile-img{
+
+    width:50px;
+
+    height:50px;
+
+    object-fit:cover;
+
+}
+
+
+/* ================= MOBILE ================= */
+
+@media(max-width:768px){
+
+    .sidebar{
+
+        width:70px;
+
+    }
+
+
+    .sidebar h3{
+
+        font-size:0;
+
+    }
+
+
+    .sidebar h3:first-letter{
+
+        font-size:25px;
+
+    }
+
+
+    .sidebar a{
+
+        font-size:0;
+
+        text-align:center;
+
+        padding:14px 5px;
+
+    }
+
+
+    .sidebar i{
+
+        font-size:20px;
+
+        margin:0;
+
+    }
+
+
+    .content{
+
+        margin-left:70px;
+
+        padding:15px;
+
+    }
+
+}
+
+</style>
+
+</head>
+
+
+<body>
+
+
+<!-- =====================================================
+     SIDEBAR
+===================================================== -->
+
+{% include 'hospital_sidebar.html' %}
+
+
+<!-- =====================================================
+     MAIN CONTENT
+===================================================== -->
+
+<div class="content">
+
+
+<!-- ================= HEADER ================= -->
+
+<div class="d-flex justify-content-between align-items-center mb-4">
+
+
+<div>
+
+<h2>
+
+Welcome {{ name or "Hospital" }}
+
+</h2>
+
+
+<p class="text-muted mb-0">
+
+Hospital Management Dashboard
+
+</p>
+
+</div>
+
+
+
+<div class="d-flex align-items-center gap-3">
+
+
+{% if profile_photo %}
+
+<img
+    src="{{ profile_photo }}"
+    class="rounded-circle profile-img"
+    alt="Hospital">
+
+{% else %}
+
+<img
+    src="https://ui-avatars.com/api/?name={{ name|urlencode }}&background=dc3545&color=fff"
+    class="rounded-circle profile-img"
+    alt="Hospital">
+
+{% endif %}
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- ================= CREATE REQUEST ================= -->
+
+<div class="mb-4">
+
+<a
+    href="/hospital/blood-requests"
+    class="btn btn-danger">
+
+<i class="bi bi-plus-circle"></i>
+
+Create Blood Request
+
+</a>
+
+</div>
+
+
+
+<!-- =====================================================
+     STATISTICS
+===================================================== -->
+
+<div class="row g-4">
+
+
+<!-- ACTIVE REQUESTS -->
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card stat-card bg-danger">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between">
+
+<div>
+
+<h6>
+
+Active Requests
+
+</h6>
+
+
+<h2>
+
+{{ active_requests or 0 }}
+
+</h2>
+
+</div>
+
+
+<i class="bi bi-droplet-half stat-icon"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- AVAILABLE DONORS -->
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card stat-card bg-success">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between">
+
+<div>
+
+<h6>
+
+Available Donors
+
+</h6>
+
+
+<h2>
+
+{{ available_donors or 0 }}
+
+</h2>
+
+</div>
+
+
+<i class="bi bi-people stat-icon"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- APPOINTMENTS -->
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card stat-card bg-primary">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between">
+
+<div>
+
+<h6>
+
+Appointments
+
+</h6>
+
+
+<h2>
+
+{{ appointments_count or 0 }}
+
+</h2>
+
+</div>
+
+
+<i class="bi bi-calendar-check stat-icon"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+
+<!-- BLOOD UNITS -->
+
+<div class="col-lg-3 col-md-6">
+
+<div class="card stat-card bg-warning text-dark">
+
+<div class="card-body">
+
+<div class="d-flex justify-content-between">
+
+<div>
+
+<h6>
+
+Blood Banks
+
+</h6>
+
+
+<h2>
+
+{{ blood_banks_count or 0 }}
+
+</h2>
+
+</div>
+
+
+<i class="bi bi-box-seam stat-icon"></i>
+
+</div>
+
+</div>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     RECENT BLOOD REQUESTS
+===================================================== -->
+
+<div class="row mt-4">
+
+
+<div class="col-lg-8">
+
+
+<div class="card">
+
+
+<div class="card-header bg-danger text-white">
+
+<i class="bi bi-droplet-half"></i>
+
+Recent Blood Requests
+
+</div>
+
+
+<div class="card-body p-0">
+
+
+<div class="table-responsive">
+
+
+<table class="table table-hover">
+
+
+<thead>
+
+<tr>
+
+<th>Patient</th>
+
+<th>Blood</th>
+
+<th>Units</th>
+
+<th>Priority</th>
+
+<th>Status</th>
+
+<th>Action</th>
+
+</tr>
+
+</thead>
+
+
+<tbody>
+
+
+{% if recent_requests %}
+
+
+{% for request in recent_requests %}
+
+
+<tr>
+
+
+<td>
+
+{{ request.patient_name }}
+
+</td>
+
+
+<td>
+
+<span class="badge bg-danger">
+
+{{ request.blood_group }}
+
+</span>
+
+</td>
+
+
+<td>
+
+{{ request.units }}
+
+</td>
+
+
+<td>
+
+
+{% if request.priority == "Emergency" %}
+
+<span class="badge bg-danger">
+
+Emergency
+
+</span>
+
+
+{% elif request.priority == "Urgent" %}
+
+<span class="badge bg-warning text-dark">
+
+Urgent
+
+</span>
+
+
+{% else %}
+
+<span class="badge bg-info">
+
+Normal
+
+</span>
+
+{% endif %}
+
+
+</td>
+
+
+<td>
+
+
+{% if request.status == "pending" %}
+
+<span class="badge bg-warning text-dark">
+
+Pending
+
+</span>
+
+
+{% elif request.status == "accepted" %}
+
+<span class="badge bg-success">
+
+Accepted
+
+</span>
+
+
+{% elif request.status == "completed" %}
+
+<span class="badge bg-primary">
+
+Completed
+
+</span>
+
+
+{% elif request.status == "cancelled" %}
+
+<span class="badge bg-secondary">
+
+Cancelled
+
+</span>
+
+
+{% else %}
+
+<span class="badge bg-secondary">
+
+{{ request.status }}
+
+</span>
+
+{% endif %}
+
+
+</td>
+
+
+<td>
+
+<a
+    href="/hospital/blood-request/{{ request.id }}"
+    class="btn btn-sm btn-primary">
+
+View
+
+</a>
+
+</td>
+
+
+</tr>
+
+
+{% endfor %}
+
+
+{% else %}
+
+
+<tr>
+
+<td
+    colspan="6"
+    class="text-center text-muted py-4">
+
+No blood requests available.
+
+</td>
+
+</tr>
+
+
+{% endif %}
+
+
+</tbody>
+
+
+</table>
+
+
+</div>
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     QUICK ACTIONS
+===================================================== -->
+
+<div class="col-lg-4">
+
+
+<div class="card">
+
+
+<div class="card-header bg-danger text-white">
+
+<i class="bi bi-lightning-charge"></i>
+
+Quick Actions
+
+</div>
+
+
+<div class="card-body d-grid gap-2">
+
+
+<a
+    href="/hospital/blood-requests"
+    class="btn btn-outline-danger">
+
+<i class="bi bi-plus-circle"></i>
+
+Create Blood Request
+
+</a>
+
+
+<a
+    href="/hospital/search-donors"
+    class="btn btn-outline-primary">
+
+<i class="bi bi-search"></i>
+
+Search Donors
+
+</a>
+
+
+<a
+    href="/hospital/appointments"
+    class="btn btn-outline-success">
+
+<i class="bi bi-calendar-check"></i>
+
+Appointments
+
+</a>
+
+
+<a
+    href="/hospital/request-history"
+    class="btn btn-outline-dark">
+
+<i class="bi bi-clock-history"></i>
+
+Request History
+
+</a>
+
+
+</div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     REQUEST STATUS
+===================================================== -->
+
+<div class="row mt-4">
+
+
+<div class="col-lg-6">
+
+
+<div class="card">
+
+
+<div class="card-header bg-danger text-white">
+
+<i class="bi bi-activity"></i>
+
+Request Status
+
+</div>
+
+
+<div class="card-body">
+
+
+{% if active_requests %}
+
+
+<div class="alert alert-warning">
+
+<strong>
+
+{{ active_requests }}
+
+</strong>
+
+active blood request(s) are currently being processed.
+
+</div>
+
+
+{% else %}
+
+
+<div class="alert alert-success">
+
+No active blood requests currently.
+
+</div>
+
+
+{% endif %}
+
+
+</div>
+
+</div>
+
+
+</div>
+
+
+
+<!-- =====================================================
+     NOTIFICATIONS
+===================================================== -->
+
+<div class="col-lg-6">
+
+
+<div class="card">
+
+
+<div class="card-header bg-danger text-white">
+
+<i class="bi bi-bell"></i>
+
+Notifications
+
+</div>
+
+
+<div class="card-body">
+
+
+{% if notifications %}
+
+
+{% for notification in notifications %}
+
+
+<div class="alert alert-{{ notification.type or 'info' }}">
+
+{{ notification.message }}
+
+</div>
+
+
+{% endfor %}
+
+
+{% else %}
+
+
+<div class="alert alert-info mb-0">
+
+No new notifications.
+
+</div>
+
+
+{% endif %}
+
+
+</div>
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+</div>
+
+
+<script src="{{ url_for('static', filename='js/dashboard-live.js') }}"></script>
+<script
+src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js">
+</script>
+
+
+<!-- Global LifeLink Popup System -->
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+</body>
+
+</html>

@@ -1,0 +1,818 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | Request History</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+            overflow-x: hidden;
+        }
+
+        .sidebar {
+            position: fixed;
+            left: 0;
+            top: 0;
+            width: 250px;
+            height: 100vh;
+            background: #dc3545;
+            color: white;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+            padding: 20px 0;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            text-decoration: none;
+            padding: 15px 20px;
+        }
+
+        .sidebar a:hover,
+        .sidebar a.active {
+            background: white;
+            color: #dc3545;
+        }
+
+        .content {
+            margin-left: 250px;
+            padding: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+            overflow: hidden;
+        }
+
+        .table th,
+        .table td {
+            vertical-align: middle;
+            white-space: nowrap;
+        }
+
+        .table thead th {
+            font-size: 13px;
+        }
+
+        .record-badge {
+            display: inline-block;
+            padding: 6px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .summary-card {
+            background: white;
+            border-radius: 12px;
+            padding: 18px;
+            height: 100%;
+            box-shadow: 0 4px 12px rgba(0, 0, 0, .05);
+        }
+
+        .summary-label {
+            color: #6c757d;
+            font-size: 13px;
+        }
+
+        .summary-number {
+            font-size: 25px;
+            font-weight: 700;
+            margin-top: 5px;
+        }
+
+        /* DATE AND STATUS FILTERS */
+
+        .filter-card {
+            background: white;
+            border-radius: 15px;
+            padding: 22px;
+            margin-bottom: 24px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .06);
+        }
+
+        .filter-card .form-label {
+            font-size: 13px;
+            font-weight: 600;
+            color: #495057;
+        }
+
+        .filter-card .form-control,
+        .filter-card .form-select {
+            border-radius: 9px;
+            min-height: 43px;
+        }
+
+        .filter-card .form-control:focus,
+        .filter-card .form-select:focus {
+            border-color: #dc3545;
+            box-shadow: 0 0 0 .2rem rgba(220, 53, 69, .12);
+        }
+
+        .filter-result {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar h3 {
+                font-size: 0;
+            }
+
+            .sidebar h3:first-letter {
+                font-size: 25px;
+            }
+
+            .sidebar a {
+                font-size: 0;
+                text-align: center;
+                padding: 14px 5px;
+            }
+
+            .sidebar i {
+                font-size: 20px;
+                margin: 0;
+            }
+
+            .content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+
+            .content h2 {
+                font-size: 22px;
+            }
+
+            .summary-card {
+                padding: 13px;
+            }
+
+            .filter-card {
+                padding: 15px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+{% include "hospital_sidebar.html" %}
+
+<div class="content">
+
+    <!-- PAGE HEADER -->
+
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4">
+        <div>
+            <h2>
+                <i class="bi bi-clock-history text-danger"></i>
+                Request History
+            </h2>
+
+            <p class="text-muted mb-0">
+                View all blood requests and donation appointments.
+            </p>
+        </div>
+    </div>
+
+    <!-- FLASH MESSAGES -->
+
+    {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+            {% for category, message in messages %}
+                <div class="alert alert-{{ category }} alert-dismissible fade show" role="alert">
+                    {{ message }}
+                    <button type="button"
+                            class="btn-close"
+                            data-bs-dismiss="alert"
+                            aria-label="Close"></button>
+                </div>
+            {% endfor %}
+        {% endif %}
+    {% endwith %}
+
+    <!-- SUMMARY COUNTS -->
+
+    {% set blood_count = namespace(value=0) %}
+    {% set appointment_count = namespace(value=0) %}
+    {% set completed_count = namespace(value=0) %}
+    {% set active_count = namespace(value=0) %}
+
+    {% for item in requests %}
+        {% set item_status = (item.get("status") or "pending")|lower %}
+
+        {% if item.get("record_type") == "appointment" %}
+            {% set appointment_count.value = appointment_count.value + 1 %}
+        {% else %}
+            {% set blood_count.value = blood_count.value + 1 %}
+        {% endif %}
+
+        {% if item_status == "completed" %}
+            {% set completed_count.value = completed_count.value + 1 %}
+        {% endif %}
+
+        {% if item_status in ["pending", "accepted", "donor_arrived", "health_check", "in_progress"] %}
+            {% set active_count.value = active_count.value + 1 %}
+        {% endif %}
+    {% endfor %}
+
+    <!-- SUMMARY CARDS -->
+
+    <div class="row g-3 mb-4">
+
+        <div class="col-6 col-lg-3">
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-droplet text-danger"></i>
+                    Blood Requests
+                </div>
+                <div class="summary-number text-danger">
+                    {{ blood_count.value }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-x-circle text-danger"></i>
+                    Rejected Requests
+                </div>
+                <div class="summary-number text-danger">
+                    {{ rejected_count or 0 }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-hourglass-split text-warning"></i>
+                    Active Records
+                </div>
+                <div class="summary-number text-warning">
+                    {{ active_count.value }}
+                </div>
+            </div>
+        </div>
+
+        <div class="col-6 col-lg-3">
+            <div class="summary-card">
+                <div class="summary-label">
+                    <i class="bi bi-check-circle text-success"></i>
+                    Completed
+                </div>
+                <div class="summary-number text-success">
+                    {{ completed_count.value }}
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- DATE AND STATUS FILTER -->
+
+    <div class="filter-card">
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center mb-3">
+            <h5 class="mb-0">
+                <i class="bi bi-funnel text-danger"></i>
+                Filter Request History
+            </h5>
+
+            <button type="button"
+                    id="resetFilters"
+                    class="btn btn-outline-secondary btn-sm">
+                <i class="bi bi-arrow-counterclockwise"></i>
+                Reset Filters
+            </button>
+        </div>
+
+        <div class="row g-3">
+
+            <!-- FROM DATE -->
+            <div class="col-md-4">
+                <label for="fromDate" class="form-label">
+                    From Date
+                </label>
+                <input type="date"
+                       class="form-control"
+                       id="fromDate">
+            </div>
+
+            <!-- TO DATE -->
+            <div class="col-md-4">
+                <label for="toDate" class="form-label">
+                    To Date
+                </label>
+                <input type="date"
+                       class="form-control"
+                       id="toDate">
+            </div>
+
+            <!-- STATUS -->
+            <div class="col-md-4">
+                <label for="statusFilter" class="form-label">
+                    Request Status
+                </label>
+
+                <select id="statusFilter" class="form-select">
+                    <option value="">All Statuses</option>
+                    <option value="pending">Pending</option>
+                    <option value="accepted">Accepted</option>
+                    <option value="donor_arrived">Donor Arrived</option>
+                    <option value="health_check">Health Check</option>
+                    <option value="in_progress">In Progress</option>
+                    <option value="completed">Completed</option>
+                    <option value="rejected">Rejected</option>
+                    <option value="cancelled">Cancelled</option>
+                    <option value="expired">Expired</option>
+                </select>
+            </div>
+
+        </div>
+
+        <div class="d-flex flex-wrap justify-content-between align-items-center gap-2 mt-3">
+            <small class="filter-result">
+                Showing
+                <strong id="visibleCount">{{ requests|length }}</strong>
+                of {{ requests|length }} records
+            </small>
+
+            <small class="text-muted" id="filterMessage">
+                Showing all records
+            </small>
+        </div>
+
+    </div>
+
+    <!-- REQUEST HISTORY TABLE -->
+
+    <div class="card">
+
+        <div class="card-header bg-danger text-white py-3">
+            <i class="bi bi-clock-history"></i>
+            All Blood Requests &amp; Appointments
+
+            <span class="float-end">
+                <span id="headerCount">{{ requests|length }}</span>
+                Records
+            </span>
+        </div>
+
+        <div class="card-body p-0">
+
+            {% if requests %}
+
+            <div class="table-responsive">
+
+                <table class="table table-hover align-middle mb-0"
+                       id="historyTable">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Record Type</th>
+                            <th>Patient / Donor</th>
+                            <th>Blood Group</th>
+                            <th>Units</th>
+                            <th>Date &amp; Time</th>
+                            <th>Urgency</th>
+                            <th>Status</th>
+                            <th>Created</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+
+                    {% for item in requests %}
+
+                        {% set record_type = item.get("record_type", "blood_request") %}
+                        {% set item_status = (item.get("status") or "pending")|lower %}
+                        {% set donor = item.get("donor_profile") or {} %}
+
+                        {# Filter uses the record creation date. #}
+                        {% set filter_date = item.get("created_at") or item.get("created_display") %}
+
+                        {% if filter_date and filter_date.strftime is defined %}
+                            {% set date_value = filter_date.strftime("%Y-%m-%d") %}
+                        {% elif filter_date is string and filter_date|length >= 10 and filter_date[4:5] == "-" %}
+                            {% set date_value = filter_date[:10] %}
+                        {% else %}
+                            {% set date_value = "" %}
+                        {% endif %}
+
+                        <tr class="history-row"
+                            data-status="{{ item_status }}"
+                            data-date="{{ date_value }}">
+
+                            <!-- RECORD TYPE -->
+                            <td>
+                                {% if record_type == "appointment" %}
+                                    <span class="record-badge bg-primary-subtle text-primary">
+                                        Appointment
+                                    </span>
+
+                                {% elif item.get("has_appointment") %}
+                                    <span class="record-badge bg-success-subtle text-success">
+                                        Blood Request + Appointment
+                                    </span>
+
+                                {% else %}
+                                    <span class="record-badge bg-danger-subtle text-danger">
+                                        Blood Request
+                                    </span>
+                                {% endif %}
+                            </td>
+
+                            <!-- PATIENT / DONOR -->
+                            <td>
+                                {% if record_type == "appointment" %}
+
+                                    <strong>
+                                        {{ donor.get("full_name")
+                                           or item.get("donor_name")
+                                           or "Donor" }}
+                                    </strong>
+
+                                    <br>
+
+                                    <small class="text-muted">
+                                        Donation appointment
+                                    </small>
+
+                                {% else %}
+
+                                    <strong>
+                                        {{ item.get("patient_name") or "N/A" }}
+                                    </strong>
+
+                                    {% if item.get("has_appointment") %}
+                                        <br>
+                                        <small class="text-muted">
+                                            Donor:
+                                            {{ donor.get("full_name")
+                                               or item.get("donor_name")
+                                               or "Not available" }}
+                                        </small>
+                                    {% endif %}
+
+                                {% endif %}
+                            </td>
+
+                            <!-- BLOOD GROUP -->
+                            <td>
+                                <span class="badge bg-danger">
+                                    {{ item.get("blood_group")
+                                       or item.get("required_blood_group")
+                                       or "N/A" }}
+                                </span>
+                            </td>
+
+                            <!-- UNITS -->
+                            <td>
+                                {{ item.get("units_display") or "N/A" }}
+                            </td>
+
+                            <!-- DATE AND TIME -->
+                            <td>
+
+                                {% set record_date = item.get("date") or item.get("updated_at") %}
+                                {% set record_time = item.get("time") %}
+
+                                {% if record_date and record_date.strftime is defined %}
+                                    {{ record_date.strftime("%d %b %Y") }}
+                                {% elif record_date %}
+                                    {{ record_date }}
+                                {% else %}
+                                    N/A
+                                {% endif %}
+
+                                <br>
+
+                                <small class="text-muted">
+                                    {% if record_time and record_time.strftime is defined %}
+                                        {{ record_time.strftime("%I:%M %p") }}
+                                    {% elif record_time %}
+                                        {{ record_time }}
+                                    {% else %}
+                                        —
+                                    {% endif %}
+                                </small>
+
+                            </td>
+
+                            <!-- URGENCY -->
+                            <td>
+
+                                {% set urgency = (item.get("priority") or item.get("urgency") or "normal")|lower %}
+
+                                {% if urgency == "emergency" %}
+                                    <span class="badge bg-danger">
+                                        Emergency
+                                    </span>
+
+                                {% elif urgency == "urgent" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Urgent
+                                    </span>
+
+                                {% elif urgency == "normal" %}
+                                    <span class="badge bg-secondary">
+                                        Normal
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ urgency|title }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- STATUS -->
+                            <td>
+
+                                {% if item_status == "pending" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+
+                                {% elif item_status == "accepted" %}
+                                    <span class="badge bg-success">
+                                        Accepted
+                                    </span>
+
+                                {% elif item_status == "donor_arrived" %}
+                                    <span class="badge bg-primary">
+                                        Donor Arrived
+                                    </span>
+
+                                {% elif item_status == "health_check" %}
+                                    <span class="badge bg-warning text-dark">
+                                        Health Check
+                                    </span>
+
+                                {% elif item_status == "in_progress" %}
+                                    <span class="badge bg-info text-dark">
+                                        In Progress
+                                    </span>
+
+                                {% elif item_status == "completed" %}
+                                    <span class="badge bg-success">
+                                        Completed
+                                    </span>
+
+                                {% elif item_status == "rejected" %}
+                                    <span class="badge bg-danger">
+                                        Rejected
+                                    </span>
+
+                                {% elif item_status == "cancelled" %}
+                                    <span class="badge bg-secondary">
+                                        Cancelled
+                                    </span>
+
+                                {% elif item_status == "expired" %}
+                                    <span class="badge bg-dark">
+                                        Expired
+                                    </span>
+
+                                {% else %}
+                                    <span class="badge bg-secondary">
+                                        {{ item_status|replace("_", " ")|title }}
+                                    </span>
+                                {% endif %}
+
+                            </td>
+
+                            <!-- CREATED -->
+                            <td>
+
+                                {% set created = item.get("created_display") or item.get("created_at") %}
+
+                                {% if created and created.strftime is defined %}
+                                    {{ created.strftime("%d %b %Y") }}
+                                    <br>
+                                    <small class="text-muted">
+                                        {{ created.strftime("%I:%M %p") }}
+                                    </small>
+
+                                {% elif created %}
+                                    {{ created }}
+
+                                {% else %}
+                                    N/A
+                                {% endif %}
+
+                            </td>
+
+                        </tr>
+
+                    {% endfor %}
+
+                    <!-- NO MATCHING RECORDS -->
+                    <tr id="noFilterResults" style="display: none;">
+                        <td colspan="8" class="text-center py-5">
+
+                            <i class="bi bi-funnel text-muted"
+                               style="font-size: 40px;"></i>
+
+                            <h5 class="mt-3">
+                                No Matching Records
+                            </h5>
+
+                            <p class="text-muted mb-0">
+                                No records found for the selected
+                                date range and status.
+                            </p>
+
+                        </td>
+                    </tr>
+
+                    </tbody>
+
+                </table>
+
+            </div>
+
+            {% else %}
+
+                <div class="text-center py-5 px-3">
+
+                    <i class="bi bi-clock-history text-danger"
+                       style="font-size: 55px;"></i>
+
+                    <h5 class="mt-3">
+                        No Request History
+                    </h5>
+
+                    <p class="text-muted">
+                        Your blood requests and donation appointments
+                        will appear here.
+                    </p>
+
+                    <a href="{{ url_for('hospital.blood_requests') }}"
+                       class="btn btn-danger">
+
+                        <i class="bi bi-plus-circle"></i>
+                        Create Your First Request
+
+                    </a>
+
+                </div>
+
+            {% endif %}
+
+        </div>
+    </div>
+
+</div>
+
+<!-- FILTER SCRIPT -->
+
+<script>
+document.addEventListener("DOMContentLoaded", function () {
+
+    const fromDate = document.getElementById("fromDate");
+    const toDate = document.getElementById("toDate");
+    const statusFilter = document.getElementById("statusFilter");
+    const resetButton = document.getElementById("resetFilters");
+
+    const visibleCount = document.getElementById("visibleCount");
+    const headerCount = document.getElementById("headerCount");
+    const filterMessage = document.getElementById("filterMessage");
+
+    const rows = document.querySelectorAll(
+        "#historyTable .history-row"
+    );
+
+    const noResults = document.getElementById("noFilterResults");
+
+    function applyFilters() {
+
+        const start = fromDate.value;
+        const end = toDate.value;
+        const status = statusFilter.value;
+
+        let count = 0;
+
+        // Prevent invalid date range.
+        if (start && end && start > end) {
+
+            fromDate.classList.add("is-invalid");
+            toDate.classList.add("is-invalid");
+
+            filterMessage.textContent =
+                "From Date cannot be later than To Date.";
+
+            filterMessage.classList.add("text-danger");
+
+            return;
+        }
+
+        fromDate.classList.remove("is-invalid");
+        toDate.classList.remove("is-invalid");
+        filterMessage.classList.remove("text-danger");
+
+        rows.forEach(function (row) {
+
+            const rowDate = row.dataset.date || "";
+            const rowStatus = row.dataset.status || "";
+
+            // Records without a valid creation date
+            // are hidden only when a date filter is active.
+            const matchesStart =
+                !start || (rowDate && rowDate >= start);
+
+            const matchesEnd =
+                !end || (rowDate && rowDate <= end);
+
+            const matchesStatus =
+                !status || rowStatus === status;
+
+            const visible =
+                matchesStart &&
+                matchesEnd &&
+                matchesStatus;
+
+            row.style.display = visible ? "" : "none";
+
+            if (visible) {
+                count++;
+            }
+
+        });
+
+        visibleCount.textContent = count;
+        headerCount.textContent = count;
+
+        if (noResults) {
+            noResults.style.display =
+                count === 0 ? "" : "none";
+        }
+
+        if (!start && !end && !status) {
+
+            filterMessage.textContent =
+                "Showing all records";
+
+        } else {
+
+            const filters = [];
+
+            if (start) {
+                filters.push("From: " + start);
+            }
+
+            if (end) {
+                filters.push("To: " + end);
+            }
+
+            if (status) {
+                filters.push("Status: " + status.replaceAll("_", " "));
+            }
+
+            filterMessage.textContent =
+                filters.join(" | ");
+        }
+    }
+
+    fromDate.addEventListener("change", applyFilters);
+    toDate.addEventListener("change", applyFilters);
+    statusFilter.addEventListener("change", applyFilters);
+
+    resetButton.addEventListener("click", function () {
+
+        fromDate.value = "";
+        toDate.value = "";
+        statusFilter.value = "";
+
+        applyFilters();
+
+    });
+
+    applyFilters();
+
+});
+</script>
+
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+</body>
+</html>

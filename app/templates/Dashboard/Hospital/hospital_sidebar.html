@@ -1,0 +1,115 @@
+
+<!-- =====================================
+     LIFELINK HOSPITAL SIDEBAR
+===================================== -->
+<style>
+    .sidebar h3 { text-align:center; padding:20px; font-weight:bold; }
+</style>
+<div class="sidebar">
+
+    <h3>🏥संजीवनी</h3>
+    <a href="/hospital/dashboard">
+        <i class="bi bi-house"></i> Dashboard
+    </a>
+
+    <a href="/hospital/blood-requests">
+        <i class="bi bi-droplet-half"></i> Blood Requests
+    </a>
+
+    <a href="/hospital/search-donors">
+        <i class="bi bi-search"></i> Search Donors
+    </a>
+
+    <a href="/hospital/appointments">
+        <i class="bi bi-calendar-check"></i> Appointments
+    </a>
+
+    <a href="/hospital/request-history">
+        <i class="bi bi-clock-history"></i> Request History
+    </a>
+
+    <a href="/hospital/profile">
+        <i class="bi bi-person-circle"></i> My Profile
+    </a>
+
+    <a href="/hospital/logout">
+        <i class="bi bi-box-arrow-right"></i> Logout
+    </a>
+
+</div>
+
+<!-- =====================================
+     SWEETALERT2 LIBRARY
+===================================== -->
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+<!-- =====================================
+     LIFELINK GLOBAL POPUP SYSTEM
+===================================== -->
+
+<script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+<!-- =====================================
+     FLASK FLASH MESSAGE POPUPS
+===================================== -->
+
+<script>
+(function () {
+    "use strict";
+
+    const flashMessages = [
+        {% for category, message in get_flashed_messages(with_categories=true) %}
+        {
+            category: {{ category | tojson }},
+            message: {{ message | tojson }}
+        }{% if not loop.last %},{% endif %}
+        {% endfor %}
+    ];
+
+    if (!flashMessages.length) {
+        return;
+    }
+
+    const iconMap = {
+        success: "success",
+        warning: "warning",
+        danger: "error",
+        error: "error",
+        info: "info"
+    };
+
+    async function displayFlashMessages() {
+
+        if (typeof Swal === "undefined") {
+            return;
+        }
+
+        for (const item of flashMessages) {
+
+            await Swal.fire({
+                title: "संजीवनी",
+                text: item.message,
+                icon: iconMap[item.category] || "info",
+
+                confirmButtonText: "OK",
+                confirmButtonColor: "#198754",
+
+                allowOutsideClick: false,
+                allowEscapeKey: true
+            });
+        }
+    }
+
+    if (document.readyState === "loading") {
+        document.addEventListener(
+            "DOMContentLoaded",
+            displayFlashMessages,
+            { once: true }
+        );
+    } else {
+        displayFlashMessages();
+    }
+
+})();
+</script>

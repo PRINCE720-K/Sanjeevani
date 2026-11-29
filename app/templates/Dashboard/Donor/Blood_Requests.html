@@ -1,0 +1,1073 @@
+
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport"
+          content="width=device-width, initial-scale=1.0">
+
+    <title>संजीवनी | Blood Requests</title>
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+        rel="stylesheet">
+
+    <link
+        href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+        rel="stylesheet">
+
+    <style>
+        body {
+            background: #f4f6f9;
+        }
+
+        .sidebar {
+            height: 100vh;
+            background: #dc3545;
+            color: white;
+            position: fixed;
+            width: 240px;
+            padding-top: 20px;
+        }
+
+        .sidebar h3 {
+            text-align: center;
+        }
+
+        .sidebar a {
+            color: white;
+            text-decoration: none;
+            display: block;
+            padding: 14px;
+            border-radius: 8px;
+            margin: 5px 10px;
+        }
+
+        .sidebar a:hover {
+            background: white;
+            color: #dc3545;
+        }
+
+        .content {
+            margin-left: 240px;
+            padding: 30px;
+        }
+
+        .card {
+            border: none;
+            border-radius: 15px;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, .08);
+        }
+
+        .request-card {
+            transition: transform .2s;
+            height: 100%;
+        }
+
+        .request-card:hover {
+            transform: translateY(-3px);
+        }
+
+        .emergency {
+            border-left: 5px solid #dc3545;
+        }
+
+        .normal {
+            border-left: 5px solid #198754;
+        }
+
+        .blood-badge {
+            font-size: 18px;
+        }
+
+        .section-heading {
+            font-weight: 700;
+        }
+
+        .section-description {
+            color: #6c757d;
+        }
+
+        .zone-badge {
+            border-radius: 20px;
+            padding: 7px 12px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .zone-1 {
+            background: #fde8e8;
+            color: #b91c1c;
+        }
+
+        .zone-2 {
+            background: #fff3cd;
+            color: #856404;
+        }
+
+        .zone-3 {
+            background: #e2eafc;
+            color: #1d4ed8;
+        }
+
+        .request-info {
+            background: #f8f9fa;
+            padding: 14px;
+            border-radius: 10px;
+        }
+
+        .request-info small {
+            color: #6c757d;
+        }
+
+        .deadline-box {
+            background: #fff5f5;
+            border: 1px solid #f8d7da;
+            padding: 12px;
+            border-radius: 10px;
+        }
+
+        .countdown {
+            font-weight: 700;
+            color: #dc3545;
+            font-size: 17px;
+        }
+
+        .notification-info {
+            font-size: 13px;
+            color: #6c757d;
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 10px;
+        }
+
+        .action-buttons .btn {
+            flex: 1;
+        }
+        
+/* ==========================================
+   MEDICAL CHECKLIST MODAL SCROLL FIX
+========================================== */
+
+#medicalChecklistModal .modal-dialog {
+    max-height: 95dvh;
+}
+
+#medicalChecklistModal .modal-content {
+    display: flex;
+    flex-direction: column;
+    height: min(90dvh, 850px);
+    max-height: 90dvh;
+    overflow: hidden;
+}
+
+#medicalChecklistModal .modal-header {
+    flex-shrink: 0;
+}
+
+#medicalChecklistModal .medical-checklist-form {
+    display: flex;
+    flex-direction: column;
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow: hidden;
+}
+
+#medicalChecklistModal .medical-checklist-body {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    overscroll-behavior: contain;
+    -webkit-overflow-scrolling: touch;
+    padding: 24px;
+}
+
+#medicalChecklistModal .modal-footer {
+    flex-shrink: 0;
+    background: #ffffff;
+    border-top: 1px solid #dee2e6;
+    padding: 15px 20px;
+}
+
+/* Optional scrollbar styling */
+
+#medicalChecklistModal .medical-checklist-body::-webkit-scrollbar {
+    width: 7px;
+}
+
+#medicalChecklistModal .medical-checklist-body::-webkit-scrollbar-thumb {
+    background: #adb5bd;
+    border-radius: 10px;
+}
+
+#medicalChecklistModal .medical-checklist-body::-webkit-scrollbar-track {
+    background: #f8f9fa;
+}
+
+/* Mobile responsive */
+
+@media (max-width: 576px) {
+
+    #medicalChecklistModal .modal-dialog {
+        margin: 8px;
+    }
+
+    #medicalChecklistModal .modal-content {
+        height: calc(100dvh - 16px);
+        max-height: 95dvh;
+    }
+
+    #medicalChecklistModal .medical-checklist-body {
+        padding: 16px;
+    }
+
+    #medicalChecklistModal .modal-footer {
+        padding: 12px;
+    }
+
+    #medicalChecklistModal .modal-footer .btn {
+        flex: 1;
+    }
+}
+
+
+        @media(max-width:768px) {
+
+            .sidebar {
+                width: 70px;
+            }
+
+            .sidebar h3 {
+                font-size: 20px;
+            }
+
+            .sidebar a {
+                font-size: 0;
+                text-align: center;
+            }
+
+            .sidebar i {
+                font-size: 20px;
+            }
+
+            .content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+
+            .action-buttons {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    {% include "donor_sidebar.html" %}
+
+    <div class="content">
+
+        <!-- PAGE HEADER -->
+
+        <div class="d-flex justify-content-between
+                    align-items-center flex-wrap gap-3 mb-4">
+
+            <div>
+                <h2>
+                    <i class="bi bi-heart-pulse text-danger"></i>
+                    Blood Requests
+                </h2>
+
+                <p class="text-muted mb-0">
+                    View compatible hospital blood requests
+                    within your active donor zone.
+                </p>
+            </div>
+
+            <a href="/donor/dashboard"
+               class="btn btn-outline-danger">
+
+                <i class="bi bi-arrow-left"></i>
+                Dashboard
+
+            </a>
+
+        </div>
+
+        <!-- DONOR BLOOD GROUP -->
+
+        <div class="alert alert-danger">
+
+            <strong>Your Blood Group:</strong>
+
+            <span class="badge bg-danger blood-badge">
+                {{ donor.blood_group or "-" }}
+            </span>
+
+            <span class="ms-2">
+                Availability:
+                <strong>
+                    {{ donor.availability_status or "Unknown" }}
+                </strong>
+            </span>
+
+        </div>
+
+        <!-- ZONE INFORMATION -->
+
+        <div class="card mb-4">
+
+            <div class="card-body">
+
+                <h5 class="mb-3">
+                    <i class="bi bi-geo-alt text-danger"></i>
+                    AI Donor Search Zones
+                </h5>
+
+                <div class="row g-3">
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <span class="zone-badge zone-1">
+                                Zone 1
+                            </span>
+
+                            <div class="mt-2">
+                                <strong>0–10 km</strong>
+                            </div>
+
+                            <small class="text-muted">
+                                Activated first
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <span class="zone-badge zone-2">
+                                Zone 2
+                            </span>
+
+                            <div class="mt-2">
+                                <strong>10–25 km</strong>
+                            </div>
+
+                            <small class="text-muted">
+                                Activated after 1 hour
+                            </small>
+                        </div>
+                    </div>
+
+                    <div class="col-md-4">
+                        <div class="p-3 bg-light rounded">
+                            <span class="zone-badge zone-3">
+                                Zone 3
+                            </span>
+
+                            <div class="mt-2">
+                                <strong>25–50 km</strong>
+                            </div>
+
+                            <small class="text-muted">
+                                Activated after 2 hours
+                            </small>
+                        </div>
+                    </div>
+
+                </div>
+
+                <p class="text-muted small mt-3 mb-0">
+                    Earlier zones remain active when the search
+                    expands to a new zone.
+                </p>
+
+            </div>
+        </div>
+
+        <!-- REQUESTS HEADER -->
+
+        <div class="d-flex justify-content-between
+                    align-items-center mt-4 mb-3">
+
+            <h3 class="section-heading mb-0">
+
+                <i class="bi bi-droplet-half text-danger"></i>
+                Available Blood Requests
+
+            </h3>
+
+            <span class="badge bg-danger">
+                {{ requests|length }} Requests
+            </span>
+
+        </div>
+
+        <p class="section-description">
+            Potentially compatible blood requests.
+            Final donation eligibility requires
+            professional medical screening.
+        </p>
+
+        {% if requests %}
+
+        <div class="row g-4">
+
+            {% for request in requests %}
+
+            {% set is_emergency =
+                request.priority|default('', true)|lower
+                in ['emergency', 'critical'] %}
+
+            <div class="col-lg-6">
+
+                <div class="card request-card
+                    {{ 'emergency' if is_emergency else 'normal' }}">
+
+                    <div class="card-body">
+
+                        <!-- HOSPITAL -->
+
+                        <div class="d-flex justify-content-between
+                                    align-items-start gap-2">
+
+                            <h5>
+                                <i class="bi bi-hospital"></i>
+                                {{ request.hospital_name or "Hospital" }}
+                            </h5>
+
+                            {% if is_emergency %}
+
+                            <span class="badge bg-danger">
+                                {{ request.priority }}
+                            </span>
+
+                            {% else %}
+
+                            <span class="badge bg-success">
+                                {{ request.priority or "Normal" }}
+                            </span>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- ZONE & DISTANCE -->
+
+                        <div class="d-flex flex-wrap gap-2 mt-2 mb-3">
+
+                            <span class="zone-badge
+                                zone-{{ request.donor_zone }}">
+
+                                <i class="bi bi-geo-alt"></i>
+                                Zone {{ request.donor_zone }}
+
+                            </span>
+
+                            <span class="badge bg-light text-dark border">
+
+                                <i class="bi bi-signpost"></i>
+                                {{ request.distance_km }} km away
+
+                            </span>
+
+                        </div>
+
+                        <hr>
+
+                        <!-- BLOOD DETAILS -->
+
+                        <div class="row mb-3">
+
+                            <div class="col-6">
+
+                                <small class="text-muted">
+                                    Blood Required
+                                </small>
+
+                                <h4 class="text-danger">
+                                    {{ request.blood_group }}
+                                </h4>
+
+                            </div>
+
+                            <div class="col-6">
+
+                                <small class="text-muted">
+                                    Units Required
+                                </small>
+
+                                <h4>
+                                    {{ request.units or 1 }}
+                                </h4>
+
+                            </div>
+
+                        </div>
+
+                        <!-- REQUEST DETAILS -->
+
+                        <div class="request-info mb-3">
+
+                            <div class="mb-2">
+                                <strong>Patient:</strong>
+                                {{ request.patient_name or "Not specified" }}
+                            </div>
+
+                            <div class="mb-2">
+                                <strong>Hospital Address:</strong>
+                                {{ request.hospital_address or "-" }}
+                            </div>
+
+                            {% if request.patient_condition %}
+
+                            <div class="mb-2">
+                                <strong>Condition:</strong>
+                                {{ request.patient_condition }}
+                            </div>
+
+                            {% endif %}
+
+                            {% if request.notes %}
+
+                            <div class="mb-2">
+                                <strong>Notes:</strong>
+                                {{ request.notes }}
+                            </div>
+
+                            {% endif %}
+
+                        </div>
+
+                        <!-- REQUIRED DATE & TIME -->
+
+                        <div class="deadline-box mb-3">
+
+                            <div class="mb-2">
+                                <i class="bi bi-calendar-event"></i>
+
+                                <strong>Required Date:</strong>
+
+                                {{ request.required_date or "-" }}
+                            </div>
+
+                            <div class="mb-2">
+                                <i class="bi bi-clock"></i>
+
+                                <strong>Required Time:</strong>
+
+                                {{ request.required_time or "-" }}
+                            </div>
+
+                            <div>
+                                <small class="text-muted">
+                                    Time Remaining
+                                </small>
+
+                                <div
+                                    class="countdown"
+                                    data-deadline="{{ request.required_datetime.isoformat() if request.required_datetime else '' }}">
+
+                                    Calculating...
+
+                                </div>
+                            </div>
+
+                        </div>
+
+                        <!-- NOTIFICATION INFO -->
+
+                        <div class="notification-info mb-3">
+
+                            <i class="bi bi-bell"></i>
+
+                            Notifications may be delivered through
+                            SMS, Email and WhatsApp when those
+                            channels are enabled.
+
+                        </div>
+
+                        <!-- ACCEPT / REJECT -->
+
+                        <div class="action-buttons">
+
+                            <button
+                                type="button"
+                                class="btn btn-success accept-btn"
+                                data-request-id="{{ request.request_id }}">
+
+                                <i class="bi bi-check-circle"></i>
+                                Accept Request
+
+                            </button>
+
+                            <button
+                                type="button"
+                                class="btn btn-outline-danger reject-btn"
+                                data-request-id="{{ request.request_id }}">
+
+                                <i class="bi bi-x-circle"></i>
+                                Reject
+
+                            </button>
+
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </div>
+
+            {% endfor %}
+
+        </div>
+
+        {% else %}
+
+        <div class="card mb-4">
+
+            <div class="card-body text-center p-4">
+
+                <i class="bi bi-droplet-half text-danger"
+                   style="font-size:45px;"></i>
+
+                <h5 class="mt-3">
+                    No Blood Requests Available
+                </h5>
+
+                <p class="text-muted mb-0">
+                    No active requests are currently available
+                    for your blood group and donor zone.
+                </p>
+
+            </div>
+
+        </div>
+
+        {% endif %}
+
+    </div>
+
+
+   
+<!-- PRELIMINARY DONOR MEDICAL CHECKLIST -->
+
+<div class="modal fade"
+     id="medicalChecklistModal"
+     tabindex="-1"
+     aria-labelledby="medicalChecklistTitle"
+     aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered modal-dialog-scrollable modal-lg">
+
+        <div class="modal-content border-0 rounded-4">
+
+            <!-- MODAL HEADER -->
+            <div class="modal-header bg-danger text-white">
+
+                <h5 class="modal-title" id="medicalChecklistTitle">
+                    <i class="bi bi-clipboard2-pulse me-2"></i>
+                    Preliminary Medical Checklist
+                </h5>
+
+                <button
+                    type="button"
+                    class="btn-close btn-close-white"
+                    data-bs-dismiss="modal"
+                    aria-label="Close">
+                </button>
+
+            </div>
+
+            <!-- CHECKLIST FORM -->
+            <form id="medicalChecklistForm"
+                  class="medical-checklist-form">
+
+                <!-- SCROLLABLE CONTENT -->
+                <div class="modal-body medical-checklist-body">
+
+                    <div class="alert alert-info small">
+                        <i class="bi bi-info-circle me-1"></i>
+                        This self-declaration is only a preliminary check.
+                        The hospital will make the final donation
+                        eligibility decision.
+                    </div>
+
+                    <p class="fw-semibold mb-3">
+                        Please answer all questions accurately.
+                    </p>
+
+                    <!-- QUESTIONS GENERATED BY JAVASCRIPT -->
+                    <div id="medicalQuestions"></div>
+
+                    <!-- DECLARATION -->
+                    <div class="form-check mt-4">
+
+                        <input
+                            class="form-check-input"
+                            type="checkbox"
+                            id="medicalDeclaration"
+                            required>
+
+                        <label
+                            class="form-check-label small"
+                            for="medicalDeclaration">
+
+                            I confirm that my answers are accurate
+                            and understand that final screening
+                            is required at the hospital.
+
+                        </label>
+
+                    </div>
+
+                    <!-- FEEDBACK -->
+                    <div
+                        id="checklistFeedback"
+                        class="alert d-none mt-3"
+                        role="alert">
+                    </div>
+
+                </div>
+
+                <!-- FIXED FOOTER -->
+                <div class="modal-footer">
+
+                    <button
+                        type="button"
+                        class="btn btn-outline-secondary"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button
+                        type="submit"
+                        class="btn btn-danger"
+                        id="submitChecklistBtn">
+
+                        <i class="bi bi-shield-check me-1"></i>
+                        Submit Checklist
+
+                    </button>
+
+                </div>
+
+            </form>
+
+        </div>
+
+    </div>
+
+</div>
+
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+
+        // ==========================================
+        // DEADLINE COUNTDOWN
+        // ==========================================
+
+        function updateCountdowns() {
+
+            document.querySelectorAll(
+                ".countdown"
+            ).forEach(function(element) {
+
+                const deadlineString =
+                    element.dataset.deadline;
+
+                if (!deadlineString) {
+                    element.textContent = "Unavailable";
+                    return;
+                }
+
+                const deadline = new Date(
+                    deadlineString
+                ).getTime();
+
+                if (Number.isNaN(deadline)) {
+                    element.textContent = "Invalid deadline";
+                    return;
+                }
+
+                const remaining =
+                    deadline - Date.now();
+
+                if (remaining <= 0) {
+
+                    element.textContent =
+                        "Deadline Reached";
+
+                    const card =
+                        element.closest(".request-card");
+
+                    if (card) {
+
+                        card.querySelectorAll(
+                            ".accept-btn, .reject-btn"
+                        ).forEach(function(button) {
+                            button.disabled = true;
+                        });
+
+                    }
+
+                    return;
+                }
+
+                const hours = Math.floor(
+                    remaining / 3600000
+                );
+
+                const minutes = Math.floor(
+                    (remaining % 3600000) / 60000
+                );
+
+                const seconds = Math.floor(
+                    (remaining % 60000) / 1000
+                );
+
+                element.textContent =
+                    `${hours}h ${minutes}m ${seconds}s`;
+
+            });
+
+        }
+
+        updateCountdowns();
+
+        setInterval(updateCountdowns, 1000);
+
+        // ==========================================
+        // MEDICAL CHECKLIST -> ACCEPT REQUEST
+        // ==========================================
+
+        // IMPORTANT: These keys must match the schema expected by
+        // evaluate_declaration() in app/utils/medical_eligibility.py.
+        // Update the keys here if your backend uses different names.
+        const MEDICAL_QUESTIONS = [
+            { key: "serious_illness_last_6_months", label: "Have you had a serious illness in the last 6 months?" },
+            { key: "surgery_last_6_months", label: "Have you undergone surgery in the last 6 months?" },
+            { key: "hospitalization_last_6_months", label: "Have you been hospitalized in the last 6 months?" },
+            { key: "thyroid_condition", label: "Do you have a thyroid-related medical condition?" },
+            { key: "cancer_history", label: "Do you have a history of cancer?" },
+            { key: "smoked_last_24_hours", label: "Have you smoked in the last 24 hours?" },
+            { key: "alcohol_last_24_hours", label: "Have you consumed alcohol in the last 24 hours?" },
+            { key: "intoxicants_last_24_hours", label: "Have you used intoxicating substances in the last 24 hours?" },
+            { key: "currently_unwell", label: "Are you currently feeling unwell or experiencing symptoms of illness?" }
+        ];
+
+        const checklistModalElement = document.getElementById("medicalChecklistModal");
+        const checklistModal = bootstrap.Modal.getOrCreateInstance(checklistModalElement);
+        const checklistForm = document.getElementById("medicalChecklistForm");
+        const checklistFeedback = document.getElementById("checklistFeedback");
+        const submitChecklistBtn = document.getElementById("submitChecklistBtn");
+        const questionsContainer = document.getElementById("medicalQuestions");
+        let selectedRequestId = null;
+        let processing = false;
+
+        function showChecklistFeedback(message, type = "danger") {
+            checklistFeedback.className = `alert alert-${type} mt-3`;
+            checklistFeedback.textContent = message;
+        }
+
+        function renderMedicalQuestions() {
+            questionsContainer.replaceChildren();
+            MEDICAL_QUESTIONS.forEach((question, index) => {
+                const wrapper = document.createElement("fieldset");
+                wrapper.className = "border rounded-3 p-3 mb-2";
+                const legend = document.createElement("legend");
+                legend.className = "fs-6 fw-semibold mb-2";
+                legend.textContent = `${index + 1}. ${question.label}`;
+                wrapper.appendChild(legend);
+                ["yes", "no"].forEach(value => {
+                    const div = document.createElement("div");
+                    div.className = "form-check form-check-inline";
+                    const input = document.createElement("input");
+                    input.type = "radio";
+                    input.className = "form-check-input";
+                    input.name = question.key;
+                    input.value = value;
+                    input.id = `${question.key}_${value}`;
+                    input.required = true;
+                    const label = document.createElement("label");
+                    label.className = "form-check-label";
+                    label.htmlFor = input.id;
+                    label.textContent = value === "yes" ? "Yes" : "No";
+                    div.append(input, label);
+                    wrapper.appendChild(div);
+                });
+                questionsContainer.appendChild(wrapper);
+            });
+        }
+
+        renderMedicalQuestions();
+
+        document.querySelectorAll(".accept-btn").forEach(button => {
+            button.addEventListener("click", () => {
+                if (button.disabled || processing) return;
+                selectedRequestId = button.dataset.requestId;
+                checklistForm.reset();
+                checklistFeedback.className = "alert d-none mt-3";
+                checklistModal.show();
+            });
+        });
+
+        async function parseResponse(response) {
+            const text = await response.text();
+            try {
+                return JSON.parse(text);
+            } catch (_) {
+                return { success: false, message: text.slice(0, 300) || `HTTP ${response.status}` };
+            }
+        }
+
+        checklistForm.addEventListener("submit", async event => {
+            event.preventDefault();
+            if (processing || !selectedRequestId || !checklistForm.reportValidity()) return;
+
+            const answers = {};
+            for (const question of MEDICAL_QUESTIONS) {
+                const chosen = checklistForm.querySelector(`input[name="${question.key}"]:checked`);
+                if (!chosen) {
+                    showChecklistFeedback("Please answer every question.");
+                    return;
+                }
+                answers[question.key] = chosen.value === "yes";
+            }
+
+            processing = true;
+            submitChecklistBtn.disabled = true;
+            submitChecklistBtn.textContent = "Checking eligibility...";
+
+            try {
+                const screeningResponse = await fetch(
+                    `/donor/blood-requests/${encodeURIComponent(selectedRequestId)}/medical-checklist`,
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: { "Content-Type": "application/json" },
+                        body: JSON.stringify({ answers })
+                    }
+                );
+                const screening = await parseResponse(screeningResponse);
+                if (!screeningResponse.ok || screening.success === false) {
+                    showChecklistFeedback(screening.message || "Checklist could not be submitted.");
+                    return;
+                }
+
+// Never accept a donor who is deferred or awaiting review.
+// The backend must independently enforce preliminarily_clear.
+const screeningStatus =
+    screening.status ||
+    screening.screening_status ||
+    screening.result?.status;
+
+if (screeningStatus !== "preliminarily_clear") {
+    showChecklistFeedback(
+        screening.message ||
+        "Your answers require medical review. You cannot accept this request now.",
+        "warning"
+    );
+    return;
+}
+
+// LifeLink Custom Confirmation Popup
+const confirmed = await lifeLinkConfirm(
+    "Preliminary checklist cleared. Confirm acceptance of this blood request?"
+);
+
+if (!confirmed) {
+    showChecklistFeedback(
+        "Checklist saved. Acceptance was not confirmed.",
+        "info"
+    );
+    return;
+}
+
+// Continue with existing blood request acceptance code.
+
+
+                submitChecklistBtn.textContent = "Accepting request...";
+                const acceptResponse = await fetch(
+                    `/donor/blood-requests/accept/${encodeURIComponent(selectedRequestId)}`,
+                    {
+                        method: "POST",
+                        credentials: "same-origin",
+                        headers: { "Content-Type": "application/json" }
+                    }
+                );
+                const accepted = await parseResponse(acceptResponse);
+                if (!acceptResponse.ok || accepted.success === false) {
+                    showChecklistFeedback(accepted.message || "Request acceptance failed.");
+                    return;
+                }
+
+                checklistModal.hide();
+                alert(accepted.message || "Blood request accepted successfully.");
+                const redirectUrl = accepted.redirect || accepted.redirect_url;
+                if (typeof redirectUrl === "string" &&
+                    redirectUrl.startsWith("/") && !redirectUrl.startsWith("//")) {
+                    window.location.assign(redirectUrl);
+                } else {
+                    window.location.reload();
+                }
+            } catch (error) {
+                console.error("DONOR CHECKLIST ERROR:", error);
+                showChecklistFeedback("Network or server error. Please try again.");
+            } finally {
+                processing = false;
+                submitChecklistBtn.disabled = false;
+                submitChecklistBtn.innerHTML =
+                    '<i class="bi bi-shield-check me-1"></i>Submit Checklist';
+            }
+        });
+
+        // ==========================================
+        // REJECT REQUEST (UNCHANGED BACKEND ROUTE)
+        // ==========================================
+
+        document.querySelectorAll(".reject-btn").forEach(button => {
+            button.addEventListener("click", async () => {
+                if (processing || !confirm("Reject this blood request?")) return;
+                const requestId = button.dataset.requestId;
+                const card = button.closest(".request-card");
+                const buttons = card.querySelectorAll(".accept-btn, .reject-btn");
+                buttons.forEach(item => item.disabled = true);
+                try {
+                    const response = await fetch(
+                        `/donor/blood-requests/reject/${encodeURIComponent(requestId)}`,
+                        {
+                            method: "POST",
+                            credentials: "same-origin",
+                            headers: { "Content-Type": "application/json" }
+                        }
+                    );
+                    const result = await parseResponse(response);
+                    if (!response.ok || result.success === false) {
+                        alert(result.message || "Unable to reject request.");
+                        buttons.forEach(item => item.disabled = false);
+                        return;
+                    }
+                    alert(result.message || "Request rejected.");
+                    window.location.reload();
+                } catch (error) {
+                    console.error("DONOR REJECT ERROR:", error);
+                    alert("Server error while rejecting request.");
+                    buttons.forEach(item => item.disabled = false);
+                }
+            });
+        });
+
+    </script>
+
+<script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+<script src="{{ url_for('static', filename='js/lifelink-popup.js') }}"></script>
+
+</body>
+</html>

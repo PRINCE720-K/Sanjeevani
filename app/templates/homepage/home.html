@@ -1,0 +1,2692 @@
+
+<!DOCTYPE html>
+<html lang="en" data-bs-theme="light">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <meta name="description"
+          content="Sanajivani  - Smart Blood Donation and Emergency Healthcare Management System">
+
+    <title>संजीवनी | Every Drop Matters</title>
+
+    <!-- Bootstrap -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet">
+
+    <!-- Bootstrap Icons -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet">
+
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap"
+          rel="stylesheet">
+
+    <style>
+        :root {
+            --primary: #d92745;
+            --primary-dark: #b51d39;
+            --primary-soft: #fff0f3;
+            --heading: #172033;
+            --text: #647084;
+            --background: #ffffff;
+            --surface: #ffffff;
+            --soft-background: #f7f9fc;
+            --border: #e8ebf0;
+            --shadow: 0 12px 40px rgba(17, 24, 39, .07);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html {
+            scroll-behavior: smooth;
+            scroll-padding-top: 85px;
+        }
+
+        body {
+            margin: 0;
+            font-family: "DM Sans", sans-serif;
+            color: var(--heading);
+            background: var(--background);
+            overflow-x: hidden;
+        }
+
+        h1, h2, h3, h4, h5, h6 {
+            font-family: "Manrope", sans-serif;
+            font-weight: 800;
+        }
+
+        a {
+            text-decoration: none;
+        }
+
+        img {
+            max-width: 100%;
+        }
+
+        .section-padding {
+            padding: 95px 0;
+        }
+
+        .soft-section {
+            background: var(--soft-background);
+        }
+
+        .section-label {
+            display: inline-block;
+            color: var(--primary);
+            font-size: 12px;
+            font-weight: 800;
+            letter-spacing: 2px;
+            margin-bottom: 15px;
+        }
+
+        .section-title,
+        .section-heading h2 {
+            font-size: clamp(29px, 4vw, 43px);
+            line-height: 1.25;
+            letter-spacing: -1.5px;
+        }
+
+        .section-description {
+            color: var(--text);
+            line-height: 1.9;
+        }
+
+        .section-heading {
+            max-width: 690px;
+            margin: 0 auto 55px;
+        }
+
+        .section-heading p {
+            color: var(--text);
+            line-height: 1.8;
+            margin-top: 15px;
+        }
+
+        /* NAVBAR */
+
+        .navbar {
+            min-height: 82px;
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            transition: box-shadow .25s;
+        }
+
+        .navbar.scrolled {
+            box-shadow: 0 8px 30px rgba(0, 0, 0, .06);
+        }
+
+        .navbar-brand {
+            color: var(--heading);
+            font-family: "Manrope", sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .navbar-brand:hover {
+            color: var(--heading);
+        }
+
+        .brand-accent {
+            color: var(--primary);
+        }
+
+        .brand-icon {
+            display: grid;
+            place-items: center;
+            width: 42px;
+            height: 42px;
+            border-radius: 13px;
+            background: var(--primary);
+            color: white;
+            font-size: 22px;
+        }
+
+        .navbar .nav-link {
+            color: var(--text);
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .navbar .nav-link:hover {
+            color: var(--primary);
+        }
+
+        .btn-primary-custom {
+            background: var(--primary);
+            border: 1px solid var(--primary);
+            color: white;
+            border-radius: 12px;
+            font-weight: 700;
+            padding: 12px 23px;
+            transition: all .25s;
+        }
+
+        .btn-primary-custom:hover {
+            background: var(--primary-dark);
+            border-color: var(--primary-dark);
+            color: white;
+            transform: translateY(-2px);
+        }
+
+        .btn-primary-custom:disabled {
+            opacity: .65;
+            transform: none;
+        }
+
+        .btn-login {
+            color: var(--heading);
+            font-weight: 700;
+        }
+
+        .btn-login:hover {
+            color: var(--primary);
+        }
+
+        .theme-toggle {
+            border: 1px solid var(--border);
+            background: var(--soft-background);
+            color: var(--heading);
+            border-radius: 12px;
+            height: 43px;
+            width: 43px;
+            font-size: 18px;
+        }
+
+        /* HERO */
+
+        .hero-section {
+            padding: 170px 0 100px;
+            background:
+                radial-gradient(
+                    circle at 12% 25%,
+                    rgba(217, 39, 69, .08),
+                    transparent 38%
+                ),
+                var(--background);
+        }
+
+        .eyebrow {
+            display: inline-flex;
+            align-items: center;
+            gap: 10px;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 10px 16px;
+            border-radius: 30px;
+            font-size: 11px;
+            font-weight: 800;
+            letter-spacing: 1px;
+            margin-bottom: 26px;
+        }
+
+        .eyebrow-dot {
+            width: 8px;
+            height: 8px;
+            background: var(--primary);
+            border-radius: 50%;
+        }
+
+        .hero-content h1 {
+            font-size: clamp(42px, 5vw, 70px);
+            line-height: 1.13;
+            letter-spacing: -3px;
+            margin-bottom: 25px;
+        }
+
+        .gradient-text {
+            display: block;
+            color: var(--primary);
+        }
+
+        .hero-description {
+            color: var(--text);
+            font-size: 18px;
+            line-height: 1.9;
+            max-width: 570px;
+        }
+
+        .hero-buttons {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 14px;
+            margin-top: 32px;
+        }
+
+        .btn-outline-custom {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--heading);
+            border-radius: 12px;
+            padding: 12px 23px;
+            font-weight: 700;
+        }
+
+        .btn-outline-custom:hover {
+            border-color: var(--primary);
+            color: var(--primary);
+        }
+
+        .hero-trust {
+            display: flex;
+            align-items: center;
+            gap: 13px;
+            margin-top: 45px;
+        }
+
+        .trust-icon {
+            width: 46px;
+            height: 46px;
+            display: grid;
+            place-items: center;
+            background: #e7f8ee;
+            color: #169b5b;
+            border-radius: 13px;
+            font-size: 23px;
+        }
+
+        .hero-trust strong,
+        .hero-trust span {
+            display: block;
+        }
+
+        .hero-trust strong {
+            font-size: 14px;
+        }
+
+        .hero-trust span {
+            color: var(--text);
+            font-size: 12px;
+            margin-top: 4px;
+        }
+
+        .hero-visual {
+            position: relative;
+            padding: 15px;
+        }
+
+        .hero-image {
+            width: 100%;
+            height: 540px;
+            object-fit: cover;
+            border-radius: 30px;
+            box-shadow: var(--shadow);
+        }
+
+        .floating-card {
+            position: absolute;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            padding: 16px 20px;
+            background: var(--surface);
+            box-shadow: 0 15px 45px rgba(0, 0, 0, .12);
+            border: 1px solid var(--border);
+            border-radius: 15px;
+            animation: floatCard 4s ease-in-out infinite;
+        }
+
+        .card-top {
+            top: 70px;
+            right: -10px;
+        }
+
+        .card-bottom {
+            bottom: 65px;
+            left: -15px;
+            animation-delay: 1s;
+        }
+
+        .floating-icon {
+            width: 44px;
+            height: 44px;
+            display: grid;
+            place-items: center;
+            border-radius: 12px;
+            font-size: 22px;
+        }
+
+        .floating-icon.red {
+            background: var(--primary-soft);
+            color: var(--primary);
+        }
+
+        .floating-icon.green {
+            background: #e6f8ee;
+            color: #159957;
+        }
+
+        .floating-card strong,
+        .floating-card small {
+            display: block;
+        }
+
+        .floating-card strong {
+            font-size: 13px;
+        }
+
+        .floating-card small {
+            color: var(--text);
+            font-size: 11px;
+            margin-top: 4px;
+        }
+
+        @keyframes floatCard {
+            0%, 100% {
+                transform: translateY(0);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        /* STATISTICS */
+
+        .statistics-section {
+            padding: 75px 0;
+            background: var(--soft-background);
+        }
+
+        .stat-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 30px 18px;
+            text-align: center;
+            height: 100%;
+            transition: transform .25s;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card i {
+            color: var(--primary);
+            font-size: 29px;
+        }
+
+        .stat-card h3 {
+            margin: 15px 0 7px;
+            font-size: 38px;
+        }
+
+        .stat-card p {
+            color: var(--text);
+            font-size: 13px;
+            margin: 0;
+        }
+
+        .stats-status {
+            color: var(--text);
+            margin: 20px 0 0;
+            font-size: 13px;
+        }
+
+        /* ABOUT */
+
+        .about-visual {
+            position: relative;
+        }
+
+        .about-visual img {
+            width: 100%;
+            height: 480px;
+            object-fit: cover;
+            border-radius: 25px;
+        }
+
+        .about-badge {
+            position: absolute;
+            bottom: 25px;
+            left: 25px;
+            padding: 16px 20px;
+            background: var(--surface);
+            border-radius: 12px;
+            font-weight: 700;
+            box-shadow: var(--shadow);
+        }
+
+        .about-badge i {
+            color: var(--primary);
+            margin-right: 8px;
+        }
+
+        .about-points {
+            display: grid;
+            gap: 17px;
+            margin-top: 25px;
+        }
+
+        .about-points div {
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        .about-points i {
+            color: #17a568;
+            margin-right: 10px;
+        }
+
+        /* FEATURES */
+
+        .feature-card {
+            background: var(--surface);
+            padding: 34px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            height: 100%;
+            transition: all .3s;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-7px);
+            box-shadow: var(--shadow);
+        }
+
+        .feature-icon {
+            width: 62px;
+            height: 62px;
+            display: grid;
+            place-items: center;
+            border-radius: 17px;
+            font-size: 29px;
+            margin-bottom: 26px;
+        }
+
+        .red-soft {
+            background: #fff0f2;
+            color: #d92745;
+        }
+
+        .blue-soft {
+            background: #eaf2ff;
+            color: #3878d8;
+        }
+
+        .purple-soft {
+            background: #f0eaff;
+            color: #8255d6;
+        }
+
+        .orange-soft {
+            background: #fff2e7;
+            color: #e68a32;
+        }
+
+        .green-soft {
+            background: #e6f8ee;
+            color: #159957;
+        }
+
+        .pink-soft {
+            background: #fceaf5;
+            color: #d64e99;
+        }
+
+        .feature-card h4 {
+            font-size: 20px;
+            margin-bottom: 14px;
+        }
+
+        .feature-card p {
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.85;
+            min-height: 80px;
+        }
+
+        .feature-tag {
+            display: inline-block;
+            color: var(--primary);
+            background: var(--primary-soft);
+            padding: 7px 11px;
+            border-radius: 7px;
+            font-size: 10px;
+            font-weight: 800;
+        }
+
+        /* WORKFLOW */
+
+        .step-card {
+            position: relative;
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 18px;
+            padding: 30px;
+            height: 100%;
+        }
+
+        .step-number {
+            color: #e9edf3;
+            font-size: 45px;
+            font-weight: 800;
+            position: absolute;
+            right: 20px;
+            top: 12px;
+        }
+
+        .step-card > i {
+            color: var(--primary);
+            font-size: 36px;
+            display: block;
+            margin-bottom: 24px;
+        }
+
+        .step-card h4 {
+            font-size: 18px;
+        }
+
+        .step-card p {
+            color: var(--text);
+            font-size: 14px;
+            line-height: 1.8;
+            margin: 0;
+        }
+
+        .workflow-note {
+            background: var(--primary-soft);
+            color: #9f2940;
+            border-radius: 12px;
+            padding: 18px 22px;
+            font-size: 13px;
+            line-height: 1.8;
+            margin-top: 30px;
+        }
+
+        /* COMPATIBILITY */
+
+        .compatibility-wrapper {
+            max-width: 1000px;
+            margin: auto;
+            background: var(--surface);
+            padding: 20px;
+            border: 1px solid var(--border);
+            border-radius: 18px;
+        }
+
+        .compatibility-table {
+            margin: 0;
+            --bs-table-bg: transparent;
+            --bs-table-color: var(--heading);
+        }
+
+        .compatibility-table th {
+            background: var(--primary) !important;
+            color: white !important;
+            padding: 18px;
+            font-size: 13px;
+        }
+
+        .compatibility-table td {
+            padding: 17px;
+            font-size: 13px;
+            vertical-align: middle;
+            border-color: var(--border);
+        }
+
+        .blood-pill {
+            display: inline-block;
+            background: var(--primary-soft);
+            color: var(--primary);
+            padding: 8px 13px;
+            border-radius: 8px;
+            font-weight: 800;
+        }
+
+        .compatibility-disclaimer {
+            color: var(--text);
+            font-size: 12px;
+            margin: 18px 5px 0;
+        }
+
+        /* HOSPITAL DIRECTORY */
+
+        .hospital-card {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            border-radius: 18px;
+            padding: 25px;
+            height: 100%;
+        }
+
+        .hospital-card-icon {
+            width: 52px;
+            height: 52px;
+            background: #eaf2ff;
+            color: #3878d8;
+            border-radius: 13px;
+            display: grid;
+            place-items: center;
+            font-size: 25px;
+            margin-bottom: 20px;
+        }
+
+        .hospital-card h4 {
+            font-size: 17px;
+            overflow-wrap: anywhere;
+        }
+
+        .hospital-card p {
+            color: var(--text);
+            font-size: 13px;
+            margin-bottom: 0;
+        }
+
+        /* FAQ */
+
+        .custom-accordion {
+            max-width: 850px;
+            margin: auto;
+        }
+
+        .custom-accordion .accordion-item {
+            border: 1px solid var(--border);
+            border-radius: 12px !important;
+            overflow: hidden;
+            margin-bottom: 14px;
+            background: var(--surface);
+        }
+
+        .custom-accordion .accordion-button {
+            background: var(--surface);
+            color: var(--heading);
+            font-weight: 700;
+            padding: 22px;
+            box-shadow: none;
+        }
+
+        .custom-accordion .accordion-button:not(.collapsed) {
+            color: var(--primary);
+            background: var(--primary-soft);
+        }
+
+        .custom-accordion .accordion-body {
+            color: var(--text);
+            background: var(--surface);
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        /* CTA */
+
+        .cta-section {
+            background: linear-gradient(120deg, #d92745, #a91735);
+            color: white;
+            padding: 80px 0;
+        }
+
+        .cta-content {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 30px;
+        }
+
+        .cta-content h2 {
+            font-size: clamp(28px, 4vw, 42px);
+            max-width: 680px;
+            margin: 15px 0;
+        }
+
+        .cta-content p {
+            color: rgba(255, 255, 255, .85);
+            margin: 0;
+        }
+
+        .cta-content .btn {
+            white-space: nowrap;
+            border-radius: 12px;
+            font-weight: 800;
+            padding: 15px 25px;
+        }
+
+        /* CONTACT */
+
+        .contact-info {
+            display: grid;
+            gap: 24px;
+            margin-top: 35px;
+        }
+
+        .contact-info-item {
+            display: flex;
+            gap: 16px;
+            align-items: flex-start;
+        }
+
+        .contact-info-item > span {
+            width: 49px;
+            height: 49px;
+            flex-shrink: 0;
+            display: grid;
+            place-items: center;
+            background: var(--primary-soft);
+            color: var(--primary);
+            border-radius: 13px;
+            font-size: 21px;
+        }
+
+        .contact-info-item strong {
+            display: block;
+            font-size: 14px;
+        }
+
+        .contact-info-item p {
+            color: var(--text);
+            font-size: 13px;
+            margin-top: 5px;
+        }
+
+        .contact-form-card {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: var(--shadow);
+        }
+
+        .contact-form-card h4 {
+            font-size: 23px;
+        }
+
+        .form-label {
+            color: var(--heading);
+            font-weight: 700;
+            font-size: 13px;
+        }
+
+        .form-control {
+            border: 1px solid var(--border);
+            background: var(--surface);
+            color: var(--heading);
+            border-radius: 11px;
+            padding: 13px 15px;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+            background: var(--surface);
+            color: var(--heading);
+            box-shadow: 0 0 0 3px rgba(217, 39, 69, .1);
+        }
+
+        .form-status {
+            font-size: 13px;
+            min-height: 18px;
+        }
+
+        .form-status.success {
+            color: #159957;
+        }
+
+        .form-status.error {
+            color: #d92745;
+        }
+
+        /* NEWSLETTER */
+
+        .newsletter-section {
+            background: var(--soft-background);
+            padding: 65px 0;
+        }
+
+        .newsletter-section h3 {
+            font-size: 25px;
+        }
+
+        .newsletter-section p {
+            color: var(--text);
+            margin: 0;
+        }
+
+        /* FOOTER */
+
+        .footer {
+            background: #111827;
+            color: white;
+            padding: 70px 0 25px;
+        }
+
+        .footer-brand {
+            color: white;
+            font-family: "Manrope", sans-serif;
+            font-size: 27px;
+            font-weight: 800;
+        }
+
+        .footer-brand i {
+            color: #ff536d;
+        }
+
+        .footer-description {
+            color: #9ca3af;
+            max-width: 350px;
+            margin-top: 20px;
+            line-height: 1.9;
+            font-size: 14px;
+        }
+
+        .footer h5 {
+            font-size: 15px;
+            margin-bottom: 22px;
+        }
+
+        .footer a:not(.footer-brand) {
+            display: block;
+            color: #9ca3af;
+            font-size: 13px;
+            margin-bottom: 14px;
+        }
+
+        .footer a:hover {
+            color: white;
+        }
+
+        .footer-bottom {
+            border-top: 1px solid #303846;
+            margin-top: 50px;
+            padding-top: 25px;
+            display: flex;
+            justify-content: space-between;
+            gap: 15px;
+            color: #9ca3af;
+            font-size: 12px;
+        }
+
+        .footer-bottom i {
+            color: #ff536d;
+        }
+
+        /* BACK TO TOP */
+
+        .back-to-top {
+            position: fixed;
+            bottom: 25px;
+            right: 25px;
+            width: 48px;
+            height: 48px;
+            border: none;
+            border-radius: 13px;
+            background: var(--primary);
+            color: white;
+            box-shadow: var(--shadow);
+            display: none;
+            z-index: 1000;
+        }
+
+        .back-to-top.visible {
+            display: block;
+        }
+
+        /* DARK MODE */
+
+        html[data-bs-theme="dark"] {
+            --heading: #f3f5f9;
+            --text: #aab5c5;
+            --background: #10151f;
+            --surface: #1a2230;
+            --soft-background: #151c28;
+            --border: #303b4b;
+            --primary-soft: #38202a;
+            --shadow: 0 12px 40px rgba(0, 0, 0, .2);
+        }
+
+        html[data-bs-theme="dark"] .step-number {
+            color: #354153;
+        }
+
+        html[data-bs-theme="dark"] .workflow-note {
+            color: #ffb2c0;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 991px) {
+            .navbar-collapse {
+                padding: 20px 0;
+            }
+
+            .hero-section {
+                padding: 135px 0 70px;
+            }
+
+            .hero-image {
+                height: 430px;
+            }
+
+            .card-top {
+                right: 0;
+            }
+
+            .card-bottom {
+                left: 0;
+            }
+
+            .section-padding {
+                padding: 75px 0;
+            }
+
+            .cta-content {
+                flex-direction: column;
+                align-items: flex-start;
+            }
+        }
+
+        @media (max-width: 575px) {
+            .navbar-brand {
+                font-size: 23px;
+            }
+
+            .hero-content h1 {
+                font-size: 43px;
+                letter-spacing: -2px;
+            }
+
+            .hero-description {
+                font-size: 15px;
+            }
+
+            .hero-buttons {
+                flex-direction: column;
+            }
+
+            .hero-buttons .btn {
+                width: 100%;
+            }
+
+            .hero-image {
+                height: 340px;
+            }
+
+            .floating-card {
+                padding: 10px 12px;
+            }
+
+            .floating-card strong {
+                font-size: 10px;
+            }
+
+            .floating-card small {
+                font-size: 9px;
+            }
+
+            .floating-icon {
+                width: 34px;
+                height: 34px;
+                font-size: 17px;
+            }
+
+            .about-visual img {
+                height: 330px;
+            }
+
+            .feature-card,
+            .step-card {
+                padding: 25px;
+            }
+
+            .contact-form-card {
+                padding: 22px;
+            }
+
+            .footer-bottom {
+                flex-direction: column;
+            }
+
+            .section-padding {
+                padding: 65px 0;
+            }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            *,
+            *::before,
+            *::after {
+                animation-duration: .01ms !important;
+                transition-duration: .01ms !important;
+                scroll-behavior: auto !important;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<nav class="navbar navbar-expand-lg fixed-top" id="mainNavbar">
+    <div class="container">
+
+        <a class="navbar-brand d-flex align-items-center gap-2"
+           href="#home">
+            <span class="brand-icon">
+                <i class="bi bi-droplet-fill"></i>
+            </span>
+            <span>संजी<span class="brand-accent">वनी</span></span>
+        </a>
+
+        <button class="navbar-toggler border-0"
+                type="button"
+                data-bs-toggle="collapse"
+                data-bs-target="#navbarMenu"
+                aria-controls="navbarMenu"
+                aria-expanded="false"
+                aria-label="Toggle navigation">
+            <span class="navbar-toggler-icon"></span>
+        </button>
+
+        <div class="collapse navbar-collapse"
+             id="navbarMenu">
+
+            <ul class="navbar-nav mx-auto gap-lg-3">
+                <li class="nav-item">
+                    <a class="nav-link" href="#home">Home</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#about">About</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#features">Features</a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#how-it-works">
+                        How It Works
+                    </a>
+                </li>
+
+                <li class="nav-item">
+                    <a class="nav-link" href="#contact">Contact</a>
+                </li>
+            </ul>
+
+            <div class="d-flex align-items-center gap-2">
+                <button id="themeToggle"
+                        class="theme-toggle"
+                        type="button"
+                        aria-label="Toggle dark mode">
+                    <i class="bi bi-moon-stars"></i>
+                </button>
+
+                <a href="/login" class="btn btn-login">
+                    Login
+                </a>
+
+                <a href="/register"
+                   class="btn btn-primary-custom">
+                    Get Started
+                    <i class="bi bi-arrow-up-right ms-1"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</nav>
+
+
+<main>
+
+<!-- HERO -->
+<section class="hero-section" id="home">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6 hero-content">
+
+                <div class="eyebrow">
+                    <span class="eyebrow-dot"></span>
+                    SMART BLOOD DONATION PLATFORM
+                </div>
+
+                <h1>
+                    Every Drop
+                    <span class="gradient-text">Matters.</span>
+                    Every Life Counts.
+                </h1>
+
+                <p class="hero-description">
+                    Connecting blood donors, hospitals and blood banks
+                    through one intelligent platform to coordinate
+                    blood requests when every second matters.
+                </p>
+
+                <div class="hero-buttons">
+                    <a href="/register"
+                       class="btn btn-primary-custom btn-lg">
+                        Register Your Self
+                        <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                    <a href="#how-it-works"
+                       class="btn btn-outline-custom btn-lg">
+                        <i class="bi bi-play-circle me-2"></i>
+                        How It Works
+                    </a>
+                </div>
+
+                <div class="hero-trust">
+                    <div class="trust-icon">
+                        <i class="bi bi-shield-check"></i>
+                    </div>
+
+                    <div>
+                        <strong>Eligibility-first matching</strong>
+                        <span>
+                            Designed for safer blood request coordination
+                        </span>
+                    </div>
+                </div>
+
+            </div>
+
+            <div class="col-lg-6">
+                <div class="hero-visual">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1200&q=85"
+                        alt="Healthcare professional"
+                        class="hero-image"
+                        fetchpriority="high">
+
+                    <div class="floating-card card-top">
+                        <span class="floating-icon red">
+                            <i class="bi bi-heart-pulse-fill"></i>
+                        </span>
+
+                        <div>
+                            <strong>Emergency Support</strong>
+                            <small>Coordinated blood requests</small>
+                        </div>
+                    </div>
+
+                    <div class="floating-card card-bottom">
+                        <span class="floating-icon green">
+                            <i class="bi bi-geo-alt-fill"></i>
+                        </span>
+
+                        <div>
+                            <strong>Location-Based Search</strong>
+                            <small>Find nearby eligible options</small>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- FIRESTORE STATISTICS -->
+<section class="statistics-section" id="statistics">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">OUR NETWORK</span>
+            <h2>संजीवनी in Numbers</h2>
+            <p>
+                Statistics retrieved from registered platform records.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <i class="bi bi-people-fill"></i>
+                    <h3 data-stat="donors">—</h3>
+                    <p>Registered Donors</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <i class="bi bi-hospital"></i>
+                    <h3 data-stat="hospitals">—</h3>
+                    <p>Registered Hospitals</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <i class="bi bi-building"></i>
+                    <h3 data-stat="blood_banks">—</h3>
+                    <p>Registered Blood Banks</p>
+                </div>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <div class="stat-card">
+                    <i class="bi bi-check-circle-fill"></i>
+                    <h3 data-stat="completed_requests">—</h3>
+                    <p>Completed Requests</p>
+                </div>
+            </div>
+
+        </div>
+
+        <p id="statsStatus"
+           class="text-center stats-status"
+           role="status"
+           aria-live="polite">
+            Loading current statistics...
+        </p>
+
+    </div>
+</section>
+
+
+<!-- ABOUT -->
+<section class="section-padding" id="about">
+    <div class="container">
+        <div class="row align-items-center g-5">
+
+            <div class="col-lg-6">
+                <div class="about-visual">
+
+                    <img
+                        src="https://images.unsplash.com/photo-1584515933487-779824d29309?auto=format&fit=crop&w=1000&q=85"
+                        alt="Healthcare team"
+                        loading="lazy">
+
+                    <div class="about-badge">
+                        <i class="bi bi-heart-fill"></i>
+                        Built to connect and care
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-6">
+                <span class="section-label">ABOUT संजीवनी</span>
+
+                <h2 class="section-title">
+                    Technology that connects
+                    <span class="text-danger">
+                        people to hope.
+                    </span>
+                </h2>
+
+                <p class="section-description">
+                    Sanajivani is a smart blood donation and emergency
+                    healthcare coordination platform connecting
+                    hospitals, blood banks and eligible donors.
+                </p>
+
+                <p class="section-description">
+                    Our system prioritizes nearby blood banks,
+                    checks inventory availability and then searches
+                    for eligible donors when needed.
+                </p>
+
+                <div class="about-points">
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Blood bank-first request coordination
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Donor eligibility and compatibility checks
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Location-based donor discovery
+                    </div>
+
+                    <div>
+                        <i class="bi bi-check-circle-fill"></i>
+                        Automated invitation and replacement workflows
+                    </div>
+                </div>
+
+                <a href="#features"
+                   class="btn btn-primary-custom mt-4">
+                    Explore Features
+                    <i class="bi bi-arrow-right ms-2"></i>
+                </a>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- FEATURES -->
+<section class="section-padding soft-section" id="features">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">WHAT WE OFFER</span>
+            <h2>One Platform. Multiple Lifelines.</h2>
+
+            <p>
+                Dedicated tools for everyone involved
+                in blood donation and emergency response.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon red-soft">
+                        <i class="bi bi-droplet-fill"></i>
+                    </div>
+
+                    <h4>Blood Donors</h4>
+
+                    <p>
+                        Manage donor profiles, availability,
+                        eligibility assessments and blood
+                        request invitations.
+                    </p>
+
+                    <span class="feature-tag">DONOR MODULE</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon blue-soft">
+                        <i class="bi bi-hospital"></i>
+                    </div>
+
+                    <h4>Hospitals</h4>
+
+                    <p>
+                        Create emergency blood requests,
+                        coordinate assignments and monitor
+                        request progress.
+                    </p>
+
+                    <span class="feature-tag">HOSPITAL MODULE</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon purple-soft">
+                        <i class="bi bi-building"></i>
+                    </div>
+
+                    <h4>Blood Banks</h4>
+
+                    <p>
+                        Manage inventory, review requests
+                        and respond to blood availability
+                        assignments.
+                    </p>
+
+                    <span class="feature-tag">BLOOD BANK MODULE</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon orange-soft">
+                        <i class="bi bi-cpu"></i>
+                    </div>
+
+                    <h4>Hybrid Recommendation</h4>
+
+                    <p>
+                        ML-assisted blood bank ranking
+                        combined with rule-based availability
+                        and eligibility checks.
+                    </p>
+
+                    <span class="feature-tag">ML-ASSISTED</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon green-soft">
+                        <i class="bi bi-geo-alt"></i>
+                    </div>
+
+                    <h4>Nearby Donor Search</h4>
+
+                    <p>
+                        Find compatible and preliminarily
+                        eligible donors using location-based
+                        search zones.
+                    </p>
+
+                    <span class="feature-tag">LOCATION-BASED</span>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-4">
+                <div class="feature-card">
+                    <div class="feature-icon pink-soft">
+                        <i class="bi bi-arrow-repeat"></i>
+                    </div>
+
+                    <h4>Automated Replacement</h4>
+
+                    <p>
+                        Handle declined or expired invitations
+                        and continue searching for available
+                        donors.
+                    </p>
+
+                    <span class="feature-tag">AUTOMATION</span>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- HOW IT WORKS -->
+<section class="section-padding" id="how-it-works">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">OUR WORKFLOW</span>
+            <h2>How संजीवनी Works</h2>
+
+            <p>
+                A coordinated process from blood request
+                to completion.
+            </p>
+        </div>
+
+        <div class="row g-4">
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">01</div>
+                    <i class="bi bi-clipboard2-pulse"></i>
+
+                    <h4>Create Request</h4>
+
+                    <p>
+                        Hospital submits required blood group,
+                        quantity and urgency.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">02</div>
+                    <i class="bi bi-building-check"></i>
+
+                    <h4>Check Blood Banks</h4>
+
+                    <p>
+                        Nearby blood banks are evaluated
+                        for stock and availability.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">03</div>
+                    <i class="bi bi-person-heart"></i>
+
+                    <h4>Find Donors</h4>
+
+                    <p>
+                        If blood banks cannot fulfill the
+                        request, eligible donors are invited.
+                    </p>
+                </div>
+            </div>
+
+            <div class="col-md-6 col-lg-3">
+                <div class="step-card">
+                    <div class="step-number">04</div>
+                    <i class="bi bi-check2-circle"></i>
+
+                    <h4>Coordinate Completion</h4>
+
+                    <p>
+                        The hospital and assigned provider
+                        coordinate screening and fulfillment.
+                    </p>
+                </div>
+            </div>
+
+        </div>
+
+        <div class="workflow-note">
+            <i class="bi bi-info-circle me-2"></i>
+            Sanajivani supports coordination. Final donor eligibility,
+            blood testing and transfusion decisions must be made
+            by qualified healthcare professionals.
+        </div>
+
+    </div>
+</section>
+
+
+<!-- BLOOD COMPATIBILITY -->
+<section class="section-padding soft-section" id="compatibility">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">BLOOD GROUP GUIDE</span>
+            <h2>Blood Compatibility</h2>
+
+            <p>
+                General ABO/Rh compatibility for
+                red blood cell transfusion.
+            </p>
+        </div>
+
+        <div class="compatibility-wrapper">
+            <div class="table-responsive">
+
+                <table class="table compatibility-table">
+                    <thead>
+                        <tr>
+                            <th>Blood Group</th>
+                            <th>Can Donate RBCs To</th>
+                            <th>Can Receive RBCs From</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        <tr>
+                            <td><span class="blood-pill">O−</span></td>
+                            <td>All ABO/Rh groups</td>
+                            <td>O−</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">O+</span></td>
+                            <td>O+, A+, B+, AB+</td>
+                            <td>O−, O+</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">A−</span></td>
+                            <td>A−, A+, AB−, AB+</td>
+                            <td>O−, A−</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">A+</span></td>
+                            <td>A+, AB+</td>
+                            <td>O−, O+, A−, A+</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">B−</span></td>
+                            <td>B−, B+, AB−, AB+</td>
+                            <td>O−, B−</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">B+</span></td>
+                            <td>B+, AB+</td>
+                            <td>O−, O+, B−, B+</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">AB−</span></td>
+                            <td>AB−, AB+</td>
+                            <td>O−, A−, B−, AB−</td>
+                        </tr>
+
+                        <tr>
+                            <td><span class="blood-pill">AB+</span></td>
+                            <td>AB+</td>
+                            <td>All ABO/Rh groups</td>
+                        </tr>
+                    </tbody>
+                </table>
+
+            </div>
+
+            <p class="compatibility-disclaimer">
+                <i class="bi bi-exclamation-circle me-2"></i>
+                This table is for general education only.
+                Clinical compatibility requires appropriate
+                testing and medical review.
+            </p>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- HOSPITAL DIRECTORY -->
+<section class="section-padding" id="hospitals">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">OUR NETWORK</span>
+            <h2>Registered Hospitals</h2>
+
+            <p>
+                Public directory of verified hospitals
+                participating in Sanajivani.
+            </p>
+        </div>
+
+        <div class="row g-4" id="hospitalDirectory">
+            <div class="col-12 text-center">
+                <p class="text-muted">
+                    Loading registered hospitals...
+                </p>
+            </div>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- FAQ -->
+<section class="section-padding soft-section" id="faq">
+    <div class="container">
+
+        <div class="section-heading text-center">
+            <span class="section-label">COMMON QUESTIONS</span>
+            <h2>Frequently Asked Questions</h2>
+        </div>
+
+        <div class="accordion custom-accordion"
+             id="faqAccordion">
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faqOne">
+                        Who can register as a blood donor?
+                    </button>
+                </h2>
+
+                <div id="faqOne"
+                     class="accordion-collapse collapse show"
+                     data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Eligible adults can register. Actual donation
+                        eligibility depends on age, health, weight,
+                        donation history and professional screening.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faqTwo">
+                        How does Sanajivani find blood?
+                    </button>
+                </h2>
+
+                <div id="faqTwo"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sanajivani first evaluates nearby blood banks.
+                        When suitable blood bank options are unavailable,
+                        the system searches for compatible,
+                        preliminarily eligible donors.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faqThree">
+                        Is donor matching powered by AI?
+                    </button>
+                </h2>
+
+                <div id="faqThree"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        Sanajivani is designed to combine rule-based
+                        eligibility checks with ML-assisted ranking.
+                        Model features depend on the implementation
+                        and availability of training data.
+                    </div>
+                </div>
+            </div>
+
+            <div class="accordion-item">
+                <h2 class="accordion-header">
+                    <button class="accordion-button collapsed"
+                            type="button"
+                            data-bs-toggle="collapse"
+                            data-bs-target="#faqFour">
+                        Does registration guarantee blood availability?
+                    </button>
+                </h2>
+
+                <div id="faqFour"
+                     class="accordion-collapse collapse"
+                     data-bs-parent="#faqAccordion">
+                    <div class="accordion-body">
+                        No. Availability depends on current inventory,
+                        donor responses and medical screening.
+                        For emergencies, contact a hospital
+                        or local emergency services directly.
+                    </div>
+                </div>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+
+<!-- CTA -->
+<section class="cta-section">
+    <div class="container">
+
+        <div class="cta-content">
+            <div>
+                <span class="section-label text-white">
+                    BE PART OF THE CHANGE
+                </span>
+
+                <h2>
+                    Someone's Tomorrow Could Start With You.
+                </h2>
+
+                <p>
+                    Join Sanajivani  and help build a stronger
+                    blood donation network.
+                </p>
+            </div>
+
+            <a href="/register"
+               class="btn btn-light btn-lg">
+                Join संजीवनी
+                <i class="bi bi-arrow-up-right ms-2"></i>
+            </a>
+        </div>
+
+    </div>
+</section>
+
+
+<!-- CONTACT -->
+<section class="section-padding" id="contact">
+    <div class="container">
+        <div class="row g-5">
+
+            <div class="col-lg-5">
+                <span class="section-label">GET IN TOUCH</span>
+
+                <h2 class="section-title">
+                    We'd Love to
+                    <span class="text-danger">
+                        Hear From You.
+                    </span>
+                </h2>
+
+                <p class="section-description">
+                    Have questions, feedback or suggestions
+                    about Sanajivani? Send us a message.
+                </p>
+
+                <div class="contact-info">
+
+                    <div class="contact-info-item">
+                        <span>
+                            <i class="bi bi-envelope"></i>
+                        </span>
+
+                        <div>
+                            <strong>Contact Support</strong>
+                            <p>Use the message form</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <span>
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+
+                        <div>
+                            <strong>Service Region</strong>
+                            <p>India</p>
+                        </div>
+                    </div>
+
+                    <div class="contact-info-item">
+                        <span>
+                            <i class="bi bi-shield-check"></i>
+                        </span>
+
+                        <div>
+                            <strong>Emergency Notice</strong>
+                            <p>
+                                Do not use this contact form
+                                for urgent medical assistance.
+                            </p>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+
+            <div class="col-lg-7">
+                <div class="contact-form-card">
+
+                    <h4>Send a Message</h4>
+
+                    <p class="text-muted">
+                        Complete the form and we'll receive
+                        your message.
+                    </p>
+
+                    <form id="contactForm">
+
+                        <div class="row g-3">
+
+                            <div class="col-md-6">
+                                <label for="contactName"
+                                       class="form-label">
+                                    Full Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="contactName"
+                                    class="form-control"
+                                    maxlength="100"
+                                    minlength="2"
+                                    required>
+                            </div>
+
+                            <div class="col-md-6">
+                                <label for="contactEmail"
+                                       class="form-label">
+                                    Email Address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="contactEmail"
+                                    class="form-control"
+                                    maxlength="150"
+                                    required>
+                            </div>
+
+                            <div class="col-12">
+                                <label for="contactMessage"
+                                       class="form-label">
+                                    Your Message
+                                </label>
+
+                                <textarea
+                                    id="contactMessage"
+                                    class="form-control"
+                                    rows="5"
+                                    minlength="10"
+                                    maxlength="3000"
+                                    placeholder="How can we help?"
+                                    required></textarea>
+                            </div>
+
+                        </div>
+
+                        <div id="contactStatus"
+                             class="form-status mt-3"
+                             role="status"
+                             aria-live="polite"></div>
+
+                        <button type="submit"
+                                id="contactSubmit"
+                                class="btn btn-primary-custom mt-3">
+                            Send Message
+                            <i class="bi bi-send ms-2"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</section>
+
+
+<!-- NEWSLETTER -->
+<section class="newsletter-section">
+    <div class="container">
+
+        <div class="row align-items-center g-4">
+
+            <div class="col-lg-6">
+                <h3>Stay Connected With संजीवनी</h3>
+
+                <p>
+                    Subscribe for platform news
+                    and blood donation awareness updates.
+                </p>
+            </div>
+
+            <div class="col-lg-6">
+                <form id="newsletterForm">
+
+                    <div class="input-group">
+                        <input
+                            type="email"
+                            id="newsletterEmail"
+                            class="form-control"
+                            placeholder="Enter your email"
+                            maxlength="150"
+                            aria-label="Newsletter email"
+                            required>
+
+                        <button
+                            class="btn btn-primary-custom"
+                            id="newsletterSubmit"
+                            type="submit">
+                            Subscribe
+                        </button>
+                    </div>
+
+                    <div id="newsletterStatus"
+                         class="form-status mt-2"
+                         role="status"
+                         aria-live="polite"></div>
+
+                </form>
+            </div>
+
+        </div>
+
+    </div>
+</section>
+
+</main>
+
+
+<!-- FOOTER -->
+<footer class="footer">
+    <div class="container">
+
+        <div class="row g-4">
+
+            <div class="col-lg-5">
+                <a href="#home" class="footer-brand">
+                    <i class="bi bi-droplet-fill"></i>
+                    संजीवनी
+                </a>
+
+                <p class="footer-description">
+                    A smart blood donation and emergency
+                    healthcare coordination platform.
+                </p>
+            </div>
+
+            <div class="col-6 col-lg-3">
+                <h5>Quick Links</h5>
+                <a href="#about">About</a>
+                <a href="#features">Features</a>
+                <a href="#how-it-works">How It Works</a>
+                <a href="#contact">Contact</a>
+            </div>
+
+            <div class="col-6 col-lg-4">
+                <h5>Get Started</h5>
+                <a href="/register">Register</a>
+                <a href="/login">Login</a>
+                <a href="#compatibility">Blood Compatibility</a>
+                <a href="#faq">FAQs</a>
+            </div>
+
+        </div>
+
+        <div class="footer-bottom">
+            <span>
+                © <span id="currentYear"></span>
+                संजीवनी. All rights reserved.
+            </span>
+
+            <span>
+                Made with <i class="bi bi-heart-fill"></i>
+                for a healthier tomorrow.
+            </span>
+        </div>
+
+    </div>
+</footer>
+
+
+<!-- BACK TO TOP -->
+<button id="backToTop"
+        class="back-to-top"
+        type="button"
+        aria-label="Back to top">
+    <i class="bi bi-arrow-up"></i>
+</button>
+
+
+<!-- BOOTSTRAP JS -->
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+
+<!-- FLASK API CONFIGURATION -->
+<script>
+    const HOME_API = {
+    statistics: "/api/home/statistics",
+    hospitals: "/api/home/hospitals",
+    contact: "/api/home/contact",
+    newsletter: "/api/home/newsletter"
+};
+</script>
+
+
+<!-- COMBINED JAVASCRIPT -->
+<script>
+"use strict";
+
+document.addEventListener("DOMContentLoaded", () => {
+
+    // --------------------------------
+    // NAVBAR + BACK TO TOP
+    // --------------------------------
+
+    const navbar = document.getElementById("mainNavbar");
+    const backToTop = document.getElementById("backToTop");
+
+    function updateScrollUI() {
+        const scrolled = window.scrollY > 40;
+
+        navbar?.classList.toggle("scrolled", scrolled);
+
+        backToTop?.classList.toggle(
+            "visible",
+            window.scrollY > 350
+        );
+    }
+
+    window.addEventListener(
+        "scroll",
+        updateScrollUI,
+        { passive: true }
+    );
+
+    updateScrollUI();
+
+    backToTop?.addEventListener("click", () => {
+        window.scrollTo({
+            top: 0,
+            behavior: "smooth"
+        });
+    });
+
+
+    // --------------------------------
+    // MOBILE NAVBAR
+    // --------------------------------
+
+    document.querySelectorAll(
+        "#navbarMenu .nav-link"
+    ).forEach(link => {
+
+        link.addEventListener("click", () => {
+
+            const menu = document.getElementById(
+                "navbarMenu"
+            );
+
+            if (menu && window.bootstrap) {
+                const instance =
+                    bootstrap.Collapse.getInstance(menu);
+
+                if (instance) {
+                    instance.hide();
+                }
+            }
+
+        });
+
+    });
+
+
+    // --------------------------------
+    // DARK MODE
+    // --------------------------------
+
+    const themeToggle = document.getElementById(
+        "themeToggle"
+    );
+
+    let savedTheme = null;
+
+    try {
+        savedTheme = localStorage.getItem(
+            "lifelink-theme"
+        );
+    } catch (error) {
+        // Storage may be unavailable.
+    }
+
+    const systemDark = window.matchMedia(
+        "(prefers-color-scheme: dark)"
+    ).matches;
+
+    const initialTheme =
+        savedTheme === "dark" || savedTheme === "light"
+            ? savedTheme
+            : (systemDark ? "dark" : "light");
+
+    function applyTheme(theme) {
+
+        document.documentElement.setAttribute(
+            "data-bs-theme",
+            theme
+        );
+
+        if (themeToggle) {
+            themeToggle.innerHTML = theme === "dark"
+                ? '<i class="bi bi-sun"></i>'
+                : '<i class="bi bi-moon-stars"></i>';
+        }
+
+    }
+
+    applyTheme(initialTheme);
+
+    themeToggle?.addEventListener("click", () => {
+
+        const current =
+            document.documentElement.getAttribute(
+                "data-bs-theme"
+            );
+
+        const next =
+            current === "dark" ? "light" : "dark";
+
+        applyTheme(next);
+
+        try {
+            localStorage.setItem(
+                "lifelink-theme",
+                next
+            );
+        } catch (error) {}
+
+    });
+
+
+    // --------------------------------
+    // API HELPER
+    // --------------------------------
+
+    async function apiRequest(url, options = {}) {
+
+        const response = await fetch(url, {
+            credentials: "same-origin",
+            cache: "no-store",
+            ...options
+        });
+
+        let data;
+
+        try {
+            data = await response.json();
+        } catch (error) {
+            throw new Error(
+                "Invalid response from server."
+            );
+        }
+
+        if (!response.ok || !data.success) {
+            throw new Error(
+                data.message || "Request failed."
+            );
+        }
+
+        return data;
+    }
+
+
+    // --------------------------------
+    // NUMBER ANIMATION
+    // --------------------------------
+
+    function formatNumber(value) {
+        return new Intl.NumberFormat(
+            "en-IN"
+        ).format(value);
+    }
+
+    function animateCounter(element, target) {
+
+        const reducedMotion = window.matchMedia(
+            "(prefers-reduced-motion: reduce)"
+        ).matches;
+
+        if (reducedMotion) {
+            element.textContent = formatNumber(target);
+            return;
+        }
+
+        const duration = 900;
+        const start = performance.now();
+
+        function frame(now) {
+
+            const progress = Math.min(
+                (now - start) / duration,
+                1
+            );
+
+            const eased =
+                1 - Math.pow(1 - progress, 3);
+
+            element.textContent = formatNumber(
+                Math.round(target * eased)
+            );
+
+            if (progress < 1) {
+                requestAnimationFrame(frame);
+            }
+
+        }
+
+        requestAnimationFrame(frame);
+    }
+
+
+    // --------------------------------
+    // FIRESTORE STATISTICS
+    // --------------------------------
+
+    async function loadStatistics() {
+
+        const status = document.getElementById(
+            "statsStatus"
+        );
+
+        try {
+
+            const data = await apiRequest(
+                HOME_API.statistics
+            );
+
+            const stats = data.statistics || {};
+
+            document.querySelectorAll(
+                "[data-stat]"
+            ).forEach(element => {
+
+                const key = element.dataset.stat;
+                const value = Number(stats[key]);
+
+                if (
+                    !Number.isFinite(value) ||
+                    value < 0
+                ) {
+                    element.textContent = "—";
+                    return;
+                }
+
+                animateCounter(element, value);
+
+            });
+
+            status.textContent =
+                "Statistics reflect current platform records.";
+
+        } catch (error) {
+
+            status.textContent =
+                "Live statistics are temporarily unavailable.";
+
+            console.error(
+                "Statistics error:",
+                error
+            );
+        }
+
+    }
+
+
+    // --------------------------------
+    // HOSPITAL CARD
+    // --------------------------------
+
+    function createHospitalCard(hospital) {
+
+        const column = document.createElement("div");
+        column.className = "col-md-6 col-lg-4";
+
+        const card = document.createElement("div");
+        card.className = "hospital-card";
+
+        const icon = document.createElement("div");
+        icon.className = "hospital-card-icon";
+
+        icon.innerHTML =
+            '<i class="bi bi-hospital"></i>';
+
+        const title = document.createElement("h4");
+        title.textContent =
+            hospital.name || "Hospital";
+
+        const location = document.createElement("p");
+
+        const place = [
+            hospital.city,
+            hospital.state
+        ].filter(Boolean).join(", ");
+
+        location.textContent =
+            place || "Location not publicly listed";
+
+        card.append(
+            icon,
+            title,
+            location
+        );
+
+        column.appendChild(card);
+
+        return column;
+    }
+
+
+    // --------------------------------
+    // FIRESTORE HOSPITAL DIRECTORY
+    // --------------------------------
+
+    async function loadHospitals() {
+
+        const container = document.getElementById(
+            "hospitalDirectory"
+        );
+
+        try {
+
+            const data = await apiRequest(
+                HOME_API.hospitals
+            );
+
+            container.replaceChildren();
+
+            const hospitals = data.hospitals || [];
+
+            if (!hospitals.length) {
+
+                const message =
+                    document.createElement("p");
+
+                message.className =
+                    "text-center text-muted";
+
+                message.textContent =
+                    "No verified hospitals are publicly listed yet.";
+
+                container.appendChild(message);
+                return;
+            }
+
+            hospitals.forEach(hospital => {
+
+                container.appendChild(
+                    createHospitalCard(hospital)
+                );
+
+            });
+
+        } catch (error) {
+
+            container.textContent =
+                "Hospital directory is temporarily unavailable.";
+
+            console.error(
+                "Hospital directory error:",
+                error
+            );
+        }
+
+    }
+
+
+    // --------------------------------
+    // FORM STATUS
+    // --------------------------------
+
+    function showStatus(element, message, success) {
+
+        if (!element) return;
+
+        element.textContent = message;
+
+        element.classList.remove(
+            "success",
+            "error"
+        );
+
+        element.classList.add(
+            success ? "success" : "error"
+        );
+
+    }
+
+
+    // --------------------------------
+    // CONTACT FORM
+    // --------------------------------
+
+    const contactForm = document.getElementById(
+        "contactForm"
+    );
+
+    contactForm?.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (!contactForm.reportValidity()) {
+                return;
+            }
+
+            const button = document.getElementById(
+                "contactSubmit"
+            );
+
+            const status = document.getElementById(
+                "contactStatus"
+            );
+
+            const payload = {
+                name: document.getElementById(
+                    "contactName"
+                ).value.trim(),
+
+                email: document.getElementById(
+                    "contactEmail"
+                ).value.trim(),
+
+                message: document.getElementById(
+                    "contactMessage"
+                ).value.trim()
+            };
+
+            button.disabled = true;
+            button.textContent = "Sending...";
+
+            try {
+
+                const data = await apiRequest(
+                    HOME_API.contact,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify(payload)
+                    }
+                );
+
+                showStatus(
+                    status,
+                    data.message,
+                    true
+                );
+
+                contactForm.reset();
+
+            } catch (error) {
+
+                showStatus(
+                    status,
+                    error.message,
+                    false
+                );
+
+            } finally {
+
+                button.disabled = false;
+
+                button.innerHTML =
+                    'Send Message <i class="bi bi-send ms-2"></i>';
+            }
+
+        }
+    );
+
+
+    // --------------------------------
+    // NEWSLETTER
+    // --------------------------------
+
+    const newsletterForm = document.getElementById(
+        "newsletterForm"
+    );
+
+    newsletterForm?.addEventListener(
+        "submit",
+        async event => {
+
+            event.preventDefault();
+
+            if (!newsletterForm.reportValidity()) {
+                return;
+            }
+
+            const button = document.getElementById(
+                "newsletterSubmit"
+            );
+
+            const status = document.getElementById(
+                "newsletterStatus"
+            );
+
+            const email = document.getElementById(
+                "newsletterEmail"
+            ).value.trim();
+
+            button.disabled = true;
+            button.textContent = "Subscribing...";
+
+            try {
+
+                const data = await apiRequest(
+                    HOME_API.newsletter,
+                    {
+                        method: "POST",
+                        headers: {
+                            "Content-Type": "application/json"
+                        },
+                        body: JSON.stringify({
+                            email: email
+                        })
+                    }
+                );
+
+                showStatus(
+                    status,
+                    data.message,
+                    true
+                );
+
+                newsletterForm.reset();
+
+            } catch (error) {
+
+                showStatus(
+                    status,
+                    error.message,
+                    false
+                );
+
+            } finally {
+
+                button.disabled = false;
+                button.textContent = "Subscribe";
+            }
+
+        }
+    );
+
+
+    // --------------------------------
+    // FOOTER YEAR
+    // --------------------------------
+
+    const year = document.getElementById(
+        "currentYear"
+    );
+
+    if (year) {
+        year.textContent =
+            new Date().getFullYear();
+    }
+
+
+    // --------------------------------
+    // INITIAL DATA LOAD
+    // --------------------------------
+
+    loadStatistics();
+    loadHospitals();
+
+
+    // --------------------------------
+    // AUTO REFRESH STATISTICS
+    // Every 60 seconds while visible.
+    // --------------------------------
+
+    setInterval(() => {
+
+        if (!document.hidden) {
+            loadStatistics();
+        }
+
+    }, 60000);
+
+});
+</script>
+
+</body>
+</html>
