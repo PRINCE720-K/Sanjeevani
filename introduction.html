@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+          content="Explore Sanjeevani, a student prototype for coordinating emergency blood requests between hospitals, blood banks, and donors.">
+    <meta name="color-scheme" content="dark light">
+    <title>Sanjeevani | Project Introduction</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #0e1521;
+            --surface: #172131;
+            --text: #f3f6fc;
+            --muted: #b7c4d6;
+            --border: #354158;
+            --accent: #ff8297;
+            --accent-bg: #3a2230;
+            --button: #b81f44;
+            --button-hover: #981537;
+            --radius: 20px;
+        }
+
+        html[data-theme="light"] {
+            color-scheme: light;
+            --background: #f5f7fb;
+            --surface: #ffffff;
+            --text: #172131;
+            --muted: #4e5b6e;
+            --border: #d4dce8;
+            --accent: #a1193c;
+            --accent-bg: #ffe8ee;
+        }
+
+        * { box-sizing: border-box; }
+
+        body {
+            margin: 0;
+            background: var(--background);
+            color: var(--text);
+            font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, p { margin: 0; }
+        a { color: inherit; text-decoration: none; }
+        button { font: inherit; cursor: pointer; }
+
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .container {
+            width: min(1120px, calc(100% - 2rem));
+            margin-inline: auto;
+        }
+
+        .site-header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+        }
+
+        .site-nav, .nav-links, .hero-actions {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .site-nav {
+            justify-content: space-between;
+            padding-block: 1rem;
+        }
+
+        .brand {
+            display: inline-flex;
+            align-items: center;
+            gap: .65rem;
+            font-size: 1.35rem;
+            font-weight: 800;
+        }
+
+        .brand-mark {
+            display: grid;
+            width: 2.3rem;
+            height: 2.3rem;
+            place-items: center;
+            background: var(--accent-bg);
+            border-radius: 11px;
+        }
+
+        .nav-links a {
+            color: var(--muted);
+            font-weight: 600;
+        }
+
+        .nav-links a:hover { color: var(--accent); }
+
+        .theme-toggle, .button {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            padding: .65rem 1rem;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            background: var(--surface);
+            color: var(--text);
+            font-weight: 700;
+        }
+
+        .button-primary {
+            background: var(--button);
+            border-color: var(--button);
+            color: white;
+        }
+
+        .button-primary:hover { background: var(--button-hover); }
+
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 1fr;
+            align-items: center;
+            gap: clamp(2rem, 6vw, 5rem);
+            padding-block: clamp(3.5rem, 9vw, 7rem);
+        }
+
+        .hero h1 {
+            max-width: 13ch;
+            font-size: clamp(2.6rem, 6vw, 4.8rem);
+            line-height: 1.04;
+            letter-spacing: -.055em;
+        }
+
+        .hero h1 span { color: var(--accent); }
+
+        .hero-copy {
+            margin-block: 1.3rem 1.6rem;
+            max-width: 54ch;
+            color: var(--muted);
+            font-size: 1.12rem;
+        }
+
+        .overview, .card, .zone-table {
+            background: var(--surface);
+            border: 1px solid var(--border);
+            border-radius: var(--radius);
+        }
+
+        .overview { padding: clamp(1.25rem, 4vw, 2rem); }
+
+        .overview ol {
+            margin: 1.2rem 0 0;
+            padding-left: 1.5rem;
+        }
+
+        .overview li { padding-left: .35rem; }
+        .overview li + li { margin-top: 1rem; }
+        .overview li::marker { color: var(--accent); font-weight: 800; }
+        .overview li span { display: block; color: var(--muted); }
+
+        .section { padding-bottom: 4.5rem; }
+
+        .section h2 {
+            font-size: clamp(1.7rem, 4vw, 2.4rem);
+            line-height: 1.2;
+            margin-bottom: .65rem;
+        }
+
+        .section-copy {
+            color: var(--muted);
+            max-width: 68ch;
+            margin-bottom: 1.4rem;
+        }
+
+        .role-grid {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1rem;
+        }
+
+        .card { padding: 1.3rem; }
+
+        .role-icon {
+            display: grid;
+            width: 2.65rem;
+            height: 2.65rem;
+            place-items: center;
+            margin-bottom: .85rem;
+            border-radius: 12px;
+            background: var(--accent-bg);
+            font-size: 1.2rem;
+        }
+
+        .card h3 { margin-bottom: .35rem; }
+        .card p, .workflow-note, .site-footer { color: var(--muted); }
+
+        .zone-table {
+            width: 100%;
+            max-width: 44rem;
+            border-spacing: 0;
+            text-align: left;
+        }
+
+        .zone-table th, .zone-table td { padding: .85rem 1rem; }
+        .zone-table tbody td { border-top: 1px solid var(--border); }
+        .zone-table td:last-child { color: var(--accent); font-weight: 750; }
+        .workflow-note { margin-top: 1rem; max-width: 68ch; }
+
+        .site-footer {
+            padding-block: 1.5rem;
+            border-top: 1px solid var(--border);
+        }
+
+        @media (max-width: 900px) {
+            .role-grid { grid-template-columns: repeat(2, 1fr); }
+        }
+
+        @media (max-width: 680px) {
+            .hero { grid-template-columns: 1fr; }
+            .nav-links { order: 3; width: 100%; }
+        }
+
+        @media (max-width: 460px) {
+            .role-grid { grid-template-columns: 1fr; }
+            .zone-table th, .zone-table td { padding: .7rem; }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
+    </style>
+</head>
+<body>
+    <header class="site-header">
+        <nav class="container site-nav" aria-label="Main navigation">
+            <a class="brand" href="#home" aria-label="Sanjeevani home">
+                <span class="brand-mark" aria-hidden="true">🩸</span>
+                <span lang="hi">संजीवनी</span>
+            </a>
+
+            <div class="nav-links">
+                <a href="#home">Overview</a>
+                <a href="#features">Features</a>
+                <a href="#workflow">How It Works</a>
+            </div>
+
+            <button class="theme-toggle" id="theme-toggle" type="button" hidden>
+                Light mode
+            </button>
+        </nav>
+    </header>
+
+    <main class="container">
+        <section class="hero" id="home" aria-labelledby="hero-title">
+            <div>
+                <h1 id="hero-title">Blood request coordination <span>with Sanjeevani</span></h1>
+
+                <p class="hero-copy">
+                    Sanjeevani connects hospitals, blood banks, and donors.
+                    It checks nearby blood inventory first and invites eligible
+                    donors when a blood bank cannot fulfill the request.
+                </p>
+
+                <div class="hero-actions">
+                    <a class="button button-primary" href="#features">Explore Features</a>
+                    <a class="button" href="https://github.com/PRINCE720-K/Sanjeevani">
+                        View on GitHub
+                    </a>
+                </div>
+            </div>
+
+            <aside class="overview" aria-labelledby="request-path">
+                <h2 id="request-path">From request to fulfillment</h2>
+                <ol>
+                    <li>
+                        <strong>Hospital creates a request</strong>
+                        <span>Enter the required blood group, units, and priority.</span>
+                    </li>
+                    <li>
+                        <strong>Sanjeevani checks blood banks</strong>
+                        <span>Find verified banks within 60 km that have sufficient stock.</span>
+                    </li>
+                    <li>
+                        <strong>Donor search starts if needed</strong>
+                        <span>Screen potentially compatible donors and send invitations.</span>
+                    </li>
+                </ol>
+            </aside>
+        </section>
+
+        <section class="section" id="features" aria-labelledby="features-title">
+            <h2 id="features-title">What each dashboard offers</h2>
+            <p class="section-copy">
+                Donors, hospitals, blood banks, and admins each have a dashboard
+                for the actions they handle.
+            </p>
+
+            <div class="role-grid">
+                <article class="card">
+                    <span class="role-icon" aria-hidden="true">🩸</span>
+                    <h3>Donor</h3>
+                    <p>
+                        Set availability, respond to blood requests, track appointments
+                        and donation history, view camp notifications, and download
+                        donation certificates.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <span class="role-icon" aria-hidden="true">🏥</span>
+                    <h3>Hospital</h3>
+                    <p>
+                        Create normal or emergency blood requests, track their status,
+                        manage appointments, and search by blood group and city.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <span class="role-icon" aria-hidden="true">📦</span>
+                    <h3>Blood Bank</h3>
+                    <p>
+                        Manage stock by blood group, respond to assigned requests,
+                        issue blood, upload receipts, and organise donation camps.
+                    </p>
+                </article>
+
+                <article class="card">
+                    <span class="role-icon" aria-hidden="true">⚙️</span>
+                    <h3>Admin</h3>
+                    <p>
+                        Monitor requests, review users and registered organisations,
+                        and export the user list as CSV.
+                    </p>
+                </article>
+            </div>
+        </section>
+
+        <section class="section" id="workflow" aria-labelledby="workflow-title">
+            <h2 id="workflow-title">How the search works</h2>
+            <p class="section-copy">
+                A prototype machine learning model ranks shortlisted blood banks
+                using distance, stock relative to required units, and urgency.
+                When the system switches to donor search, it checks blood-group
+                matching, availability, and preliminary eligibility.
+            </p>
+
+            <table class="zone-table">
+                <thead>
+                    <tr>
+                        <th scope="col">Time from start of donor search</th>
+                        <th scope="col">Search radius</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr><td>Immediately</td><td>10 km</td></tr>
+                    <tr><td>After 1 hour if nobody accepts</td><td>25 km</td></tr>
+                    <tr><td>After 2 hours if nobody accepts</td><td>50 km</td></tr>
+                </tbody>
+            </table>
+
+            <p class="workflow-note">
+                Earlier zones stay active as the radius expands. When a donor accepts,
+                an assignment timer starts. If the donor cannot proceed in time,
+                the system can search for a replacement.
+            </p>
+        </section>
+    </main>
+
+    <footer class="site-footer">
+        <div class="container">
+            <p>
+                Sanjeevani is a student prototype built with Flask and Firebase.
+                Healthcare professionals make final donor eligibility and transfusion decisions.
+            </p>
+        </div>
+    </footer>
+
+    <script>
+        const root = document.documentElement;
+        const themeToggle = document.getElementById("theme-toggle");
+        const themeStorageKey = "sanjeevani-intro-theme";
+
+        function getSavedTheme() {
+            try {
+                return localStorage.getItem(themeStorageKey);
+            } catch {
+                return null;
+            }
+        }
+
+        function applyTheme(theme) {
+            root.dataset.theme = theme;
+            themeToggle.textContent = theme === "dark" ? "Light mode" : "Dark mode";
+        }
+
+        const savedTheme = getSavedTheme();
+        applyTheme(savedTheme === "light" ? "light" : "dark");
+        themeToggle.hidden = false;
+
+        themeToggle.addEventListener("click", () => {
+            const nextTheme = root.dataset.theme === "dark" ? "light" : "dark";
+            applyTheme(nextTheme);
+
+            try {
+                localStorage.setItem(themeStorageKey, nextTheme);
+            } catch {
+                // Theme still works when the browser blocks storage.
+            }
+        });
+    </script>
+</body>
+</html>
