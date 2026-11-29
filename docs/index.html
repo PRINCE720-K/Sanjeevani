@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description"
+          content="Explore Sanjeevani, a student prototype for coordinating blood requests between hospitals, blood banks, and donors.">
+    <meta name="theme-color" content="#10131b">
+    <title>Sanjeevani | Project Showcase</title>
+
+    <style>
+        :root {
+            color-scheme: dark;
+            --background: #10131b;
+            --surface: #1b212d;
+            --border: #353c4c;
+            --text: #f8f7fa;
+            --muted: #bdc5d5;
+            --accent: #ff8fa6;
+            --button: #bb234a;
+            font-family: system-ui, "Segoe UI", sans-serif;
+        }
+
+        * { box-sizing: border-box; }
+        [hidden] { display: none !important; }
+
+        body {
+            margin: 0;
+            background: radial-gradient(ellipse at 12% 0%, #382030, transparent 36rem),
+                        var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        h1, h2, h3, p, figure { margin: 0; }
+        a { color: inherit; }
+        button { font: inherit; cursor: pointer; }
+        img { display: block; width: 100%; height: auto; }
+
+        :focus-visible {
+            outline: 3px solid var(--accent);
+            outline-offset: 4px;
+        }
+
+        .wrap {
+            width: min(1180px, calc(100% - 36px));
+            margin-inline: auto;
+        }
+
+        .header, .footer-row, .dialog-bar {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 14px;
+        }
+
+        .header {
+            padding-block: 18px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .brand {
+            color: var(--accent);
+            font-size: 1.85rem;
+            font-weight: 800;
+            text-decoration: none;
+        }
+
+        nav {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: clamp(12px, 3vw, 24px);
+        }
+
+        nav a {
+            color: var(--muted);
+            font-weight: 650;
+            text-decoration: none;
+        }
+
+        nav a:hover, footer a:hover { color: var(--accent); }
+
+        .github-link {
+            padding: .45rem .85rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+        }
+
+        .hero {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+            align-items: center;
+            gap: clamp(24px, 5vw, 64px);
+            padding-block: clamp(48px, 9vw, 110px);
+        }
+
+        h1, h2 {
+            line-height: 1.08;
+            letter-spacing: -.045em;
+        }
+
+        h1 { font-size: clamp(2.5rem, 5.7vw, 4.9rem); }
+        h1 span { display: block; color: var(--accent); }
+        h2 { font-size: clamp(1.9rem, 4vw, 3.1rem); }
+
+        .intro {
+            max-width: 49ch;
+            margin-block: 20px;
+            color: var(--muted);
+            font-size: 1.06rem;
+        }
+
+        .button {
+            display: inline-block;
+            padding: .75rem 1rem;
+            border-radius: 10px;
+            background: var(--button);
+            color: white;
+            font-weight: 750;
+            text-decoration: none;
+        }
+
+        .button:hover { background: #9c183b; }
+
+        .preview, .steps li, .zones, .card, dialog {
+            border: 1px solid var(--border);
+            border-radius: 16px;
+            background: var(--surface);
+        }
+
+        .preview {
+            overflow: hidden;
+            box-shadow: 0 24px 60px #0006;
+        }
+
+        .preview figcaption {
+            padding: 10px 14px;
+            color: var(--muted);
+            font-size: .9rem;
+        }
+
+        .zoom {
+            display: block;
+            cursor: zoom-in;
+            background: #242a38;
+        }
+
+        .zoom:focus-visible { outline-offset: -4px; }
+
+        .workflow {
+            padding-block: clamp(40px, 7vw, 76px);
+            border-block: 1px solid var(--border);
+            background: #161a24;
+        }
+
+        .steps, .zones, .gallery-grid {
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 16px;
+        }
+
+        .steps {
+            padding: 0;
+            margin-block: 24px 16px;
+            list-style-position: inside;
+        }
+
+        .steps li, .zones { padding: 16px; }
+        .steps li::marker { color: var(--accent); font-weight: 800; }
+        .steps h3 { display: inline; font-size: 1.1rem; }
+        .steps p { margin-top: 6px; }
+        .steps p, .zones span, .note, .card p, footer { color: var(--muted); }
+
+        .zones strong {
+            display: block;
+            color: var(--accent);
+            font-size: clamp(1.2rem, 3vw, 1.8rem);
+        }
+
+        .note { max-width: 75ch; margin-top: 14px; }
+
+        .gallery { padding-block: clamp(40px, 8vw, 90px); }
+
+        .filters {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+            margin-block: 20px;
+        }
+
+        .filters button, dialog button {
+            padding: .5rem .9rem;
+            border: 1px solid var(--border);
+            border-radius: 999px;
+            background: var(--surface);
+            color: var(--text);
+        }
+
+        .filters button:hover, dialog button:hover {
+            border-color: var(--accent);
+        }
+
+        .filters button[aria-pressed="true"] {
+            border-color: var(--accent);
+            background: var(--accent);
+            color: #241019;
+        }
+
+        .gallery-grid { margin-top: 18px; }
+        .card { overflow: hidden; }
+        .card img { aspect-ratio: 2.1; object-fit: contain; }
+        .card-content { padding: 14px 16px 16px; }
+        .card h3 { font-size: 1.05rem; }
+        .card p { margin-top: 4px; font-size: .94rem; }
+
+        footer {
+            padding-block: 22px;
+            border-top: 1px solid var(--border);
+        }
+
+        footer a { text-underline-offset: 4px; }
+
+        dialog {
+            width: min(1160px, 96vw);
+            max-height: 94vh;
+            padding: 0;
+            color: var(--text);
+        }
+
+        dialog::backdrop { background: #080a10e6; }
+        .dialog-bar { padding: 12px 16px; }
+
+        #expanded-image {
+            max-height: 79vh;
+            object-fit: contain;
+            background: var(--background);
+        }
+
+        @media (max-width: 900px) {
+            .hero { grid-template-columns: 1fr; }
+            .gallery-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+        }
+
+        @media (max-width: 600px) {
+            .steps, .gallery-grid { grid-template-columns: 1fr; }
+            .zones { gap: 8px; padding: 12px; font-size: .85rem; }
+        }
+
+        @media (prefers-reduced-motion: no-preference) {
+            html { scroll-behavior: smooth; }
+        }
+    </style>
+</head>
+
+<body>
+    <header class="header wrap" id="home">
+        <a class="brand" href="#home" aria-label="Sanjeevani home">
+            <span lang="hi">संजीवनी</span>
+        </a>
+
+        <nav aria-label="Main navigation">
+            <a href="#workflow">How It Works</a>
+            <a href="#screens">Screenshots</a>
+            <a class="github-link" href="https://github.com/PRINCE720-K/Sanjeevani">
+                GitHub ↗
+            </a>
+        </nav>
+    </header>
+
+    <main>
+        <section class="hero wrap" aria-labelledby="intro-title">
+            <div>
+                <h1 id="intro-title">Emergency blood <span>request coordination</span></h1>
+
+                <p class="intro">
+                    Sanjeevani connects hospitals, blood banks, and donors.
+                    It checks nearby blood stock first and searches for donors
+                    when a blood bank cannot fulfill the request.
+                </p>
+
+                <a class="button" href="#screens">Explore app screenshots ↓</a>
+            </div>
+
+            <figure class="preview">
+                <figcaption>Sanjeevani homepage</figcaption>
+                <a class="zoom" href="images/homepage.png" data-title="Sanjeevani homepage">
+                    <img src="images/homepage.png"
+                         alt="Sanjeevani homepage showing a doctor using a phone"
+                         width="1917" height="912" fetchpriority="high">
+                </a>
+            </figure>
+        </section>
+
+        <section class="workflow" id="workflow" aria-labelledby="workflow-title">
+            <div class="wrap">
+                <h2 id="workflow-title">How Sanjeevani works</h2>
+
+                <ol class="steps">
+                    <li>
+                        <h3>Create a blood request</h3>
+                        <p>The hospital enters the required blood group, number of units, and priority.</p>
+                    </li>
+                    <li>
+                        <h3>Check blood banks first</h3>
+                        <p>
+                            The system checks verified blood banks within 60 km for sufficient stock.
+                            A prototype model ranks shortlisted banks by distance, stock, and urgency.
+                        </p>
+                    </li>
+                    <li>
+                        <h3>Search for donors if needed</h3>
+                        <p>
+                            If no bank can fulfill the request, the system checks blood-group matching,
+                            availability, and preliminary eligibility before inviting donors.
+                        </p>
+                    </li>
+                </ol>
+
+                <div class="zones" role="group" aria-label="Donor search radius from the hospital">
+                    <div><strong>10 km</strong><span>At the start</span></div>
+                    <div><strong>25 km</strong><span>After 1 hour</span></div>
+                    <div><strong>50 km</strong><span>After 2 hours</span></div>
+                </div>
+
+                <p class="note">
+                    If nobody accepts, the radius expands and earlier zones stay active.
+                    When a donor accepts, an assignment timer starts. If the donor cannot proceed
+                    within the allotted time, the system can search for a replacement.
+                </p>
+            </div>
+        </section>
+
+        <section class="gallery wrap" id="screens" aria-labelledby="screens-title">
+            <h2 id="screens-title">Explore the app</h2>
+
+            <div class="filters" role="group" aria-label="Filter screenshots" hidden>
+                <button type="button" data-filter="all" aria-pressed="true">All screens</button>
+                <button type="button" data-filter="overview" aria-pressed="false">Overview</button>
+                <button type="button" data-filter="donor" aria-pressed="false">Donor</button>
+                <button type="button" data-filter="hospital" aria-pressed="false">Hospital</button>
+                <button type="button" data-filter="bank" aria-pressed="false">Blood Bank</button>
+                <button type="button" data-filter="admin" aria-pressed="false">Admin</button>
+            </div>
+
+            <div class="gallery-grid" id="gallery-grid"></div>
+            <noscript><p>Enable JavaScript to view the screenshot gallery.</p></noscript>
+        </section>
+    </main>
+
+    <footer>
+        <div class="wrap footer-row">
+            <p>Sanjeevani is a student prototype built with Flask and Firebase.</p>
+            <a href="https://github.com/PRINCE720-K/Sanjeevani">View source on GitHub ↗</a>
+        </div>
+    </footer>
+
+    <dialog id="lightbox" aria-labelledby="caption">
+        <div class="dialog-bar">
+            <strong id="caption">Screenshot</strong>
+            <form method="dialog">
+                <button type="submit" autofocus>Close ×</button>
+            </form>
+        </div>
+
+        <img id="expanded-image" alt="">
+    </dialog>
+
+    <script>
+        const screenshots = [
+            ["donor.png", "donor", "Donor dashboard",
+                "View availability, appointments, camp notifications, and donation history."],
+            ["donor1.png", "donor", "Donor search zones",
+                "View compatible requests within the active search radius."],
+            ["hospital.png", "hospital", "Hospital dashboard",
+                "Track appointments, recent blood requests, and their status."],
+            ["hospital1.png", "hospital", "Create a blood request",
+                "Specify the blood group, units, priority, and required date."],
+            ["bloodbank.png", "bank", "Blood bank inventory",
+                "Check available units and stock levels by blood group."],
+            ["bloodbank1.png", "bank", "Issue blood",
+                "Issue stock against an accepted request and attach a receipt."],
+            ["bloodbank2.png", "bank", "Hospital requests",
+                "Review assigned blood requests and filter by date or status."],
+            ["bloodbank3.png", "bank", "Organise a donation camp",
+                "Set up a camp and choose its location on a map."],
+            ["admin.png", "admin", "Admin dashboard",
+                "Monitor registrations and recent blood requests."],
+            ["about.png", "overview", "About Sanjeevani",
+                "See how the project connects donors, hospitals, and blood banks."],
+            ["features.png", "overview", "Platform features",
+                "Explore the tools available to each participant."],
+            ["works.png", "overview", "Request workflow",
+                "Follow a request from creation through fulfillment."],
+            ["login.png", "overview", "Sign in",
+                "Preview the email and password sign-in screen."],
+            ["registertion.png", "overview", "Choose a registration role",
+                "Preview registration options for donors, hospitals, and blood banks."]
+        ];
+
+        const gallery = document.querySelector("#gallery-grid");
+        const filters = document.querySelector(".filters");
+        const lightbox = document.querySelector("#lightbox");
+        const caption = document.querySelector("#caption");
+        const expandedImage = document.querySelector("#expanded-image");
+
+        for (const [filename, category, title, description] of screenshots) {
+            const imagePath = `images/${encodeURIComponent(filename)}`;
+
+            const card = document.createElement("article");
+            card.className = "card";
+            card.dataset.category = category;
+
+            const link = document.createElement("a");
+            link.className = "zoom";
+            link.href = imagePath;
+            link.dataset.title = title;
+
+            const image = document.createElement("img");
+            image.src = imagePath;
+            image.alt = `${title} screenshot`;
+            image.loading = "lazy";
+            image.decoding = "async";
+            link.append(image);
+
+            const content = document.createElement("div");
+            content.className = "card-content";
+
+            const heading = document.createElement("h3");
+            heading.textContent = title;
+
+            const text = document.createElement("p");
+            text.textContent = description;
+
+            content.append(heading, text);
+            card.append(link, content);
+            gallery.append(card);
+        }
+
+        filters.hidden = false;
+
+        filters.addEventListener("click", (event) => {
+            const selected = event.target.closest("button[data-filter]");
+            if (!selected) return;
+
+            for (const button of filters.querySelectorAll("button")) {
+                button.setAttribute("aria-pressed", String(button === selected));
+            }
+
+            const category = selected.dataset.filter;
+
+            for (const card of gallery.children) {
+                card.hidden = category !== "all" && card.dataset.category !== category;
+            }
+        });
+
+        document.querySelector("main").addEventListener("click", (event) => {
+            const link = event.target.closest(".zoom");
+
+            if (!link || typeof lightbox.showModal !== "function" ||
+                event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) {
+                return;
+            }
+
+            event.preventDefault();
+            caption.textContent = link.dataset.title;
+            expandedImage.src = link.href;
+            expandedImage.alt = link.querySelector("img").alt;
+            lightbox.showModal();
+        });
+    </script>
+</body>
+</html>
